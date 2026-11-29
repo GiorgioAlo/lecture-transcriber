@@ -41,6 +41,16 @@ On an older macOS the app may open but can't extract the audio: update macOS, or
    > Open Anyway** path is the *only* way: the old “right-click → Open” trick no longer works,
    > and if you only keep double-clicking, the icon may bounce in the Dock forever.
 
+### 🐧 Linux & NixOS
+- **AppImage (any x86_64 Linux):**
+  1. Download **`Trascrivi-Lezioni-x86_64.AppImage`** from the Assets list.
+  2. Make it executable (`chmod +x Trascrivi-Lezioni-x86_64.AppImage`) and run it.
+- **NixOS / Nix flakes:**
+  ```bash
+  nix run github:GiorgioAlo/lecture-transcriber
+  ```
+  Or add it to your NixOS / Home Manager flake inputs (`packages.<system>.default` for the GUI, `packages.<system>.cli` for the headless CLI).
+
 > After opening it the first time, paste your free Google Gemini key (see **First run** below)
 > and you're ready.
 

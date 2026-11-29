@@ -1,0 +1,12 @@
+# Dipendenze per il build Linux (AppImage) su GitHub Actions.
+# Versioni allineate a requirements-macos.txt e all'ambiente di sviluppo.
+# Su Linux pywebview usa GTK3 + WebKitGTK (tramite PyGObject).
+pywebview==6.2.1
+PyGObject
+google-genai==2.25.0
+keyring==25.7.0
+SecretStorage
+python-docx==1.2.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.8
+pillow
