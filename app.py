@@ -27,7 +27,7 @@ from pathlib import Path
 import webview
 
 from trascrittore import (Job, aggiornamenti, config, documents, gemini, modelli, percorsi,
-                          preferenze, worker)
+                          preferenze, recman, worker)
 from trascrittore import chiave as apikey
 from trascrittore import download as dl
 from trascrittore.audio import durata
@@ -282,9 +282,9 @@ class Api:
     def info_link(self, url):
         """Titolo + durata (min) di un link, per dare un nome bello alla scheda.
 
-        Per Webex serve prima il file cookie: senza, torna solo {webex:true}."""
+        Per Webex/RecMan serve prima il file cookie: senza, torna solo {webex:true}."""
         url = (url or "").strip()
-        webex = dl.e_webex(url)
+        webex = dl.e_webex(url) or recman.e_polimi_recman(url)
         diretto = dl.e_webex_diretto(url)     # hls.m3u8: il permesso e' nel link, niente cookie
         cookies = self._cookies_webex if (webex and not diretto) else None
         if webex and not diretto and not cookies:
@@ -297,6 +297,30 @@ class Api:
         # il link diretto non ha il titolo (yt-dlp dice solo "hls"): nome stabile dal link
         titolo = dl.nome_webex_diretto(url) if diretto else info.get("titolo", "")
         return {"webex": webex, "titolo": titolo, "durata_min": dmin}
+
+    def analizza_html_recman(self, html_text):
+        """Estrae tutte le registrazioni da una pagina HTML di PoliMi RecMan,
+        le ordina dalla piu' vecchia e calcola quante rientrano nella quota di oggi."""
+        dati = recman.estrai_registrazioni(html_text or "")
+        qinfo = self._quota_info()
+        quota = recman.stima_quota(dati["registrazioni"], qinfo["richieste_rimaste"])
+        return {
+            "ok": bool(dati["registrazioni"]),
+            "corso": dati["corso"],
+            "registrazioni": dati["registrazioni"],
+            "pagina": dati["pagina"],
+            "pagine": dati["pagine"],
+            "totale_pagina": dati["totale_pagina"],
+            "quota": quota,
+            "ha_cookies": bool(self._cookies_webex),
+        }
+
+    def controlla_duplicati_cartella(self, cartella, lezioni):
+        """Controlla quali lezioni in coda hanno gia' trascrizioni nella cartella scelta."""
+        if not cartella:
+            return {"duplicati": []}
+        dups = recman.trova_duplicati_cartella(cartella, lezioni or [])
+        return {"duplicati": dups}
 
     def _su_thread_gui(self, chiama):
         """Esegue `chiama()` sul thread della finestra (STA) e ne ritorna il valore.
@@ -643,12 +667,11 @@ class Api:
         scheda 'completata' (nome vero + lingue) alla prossima apertura."""
         try:
             src = str(path)
-            if dl.e_webex_diretto(src):
-                # Il link diretto Webex porta DENTRO il permesso d'accesso (ticket + token):
-                # su disco va solo l'identita' della registrazione, mai il link. (Serve
-                # solo a evitare doppioni, e un link ricopiato e' comunque diverso.)
+            if dl.e_webex_diretto(src) or recman.e_polimi_recman(src):
+                # Link diretto Webex (ticket+token) o RecMan (sessione JAF): su disco va
+                # solo l'identita' stabile della registrazione, mai il token di sessione.
                 ident = identita_job(Job(url=src))
-                src = ident if ident.startswith("webex-registrazione:") else ""
+                src = ident if ident.startswith(("webex-registrazione:", "polimi-recman:")) else ""
             meta = {"nome": ris.nome, "path": src, "lingue": list(lingue),
                     "documenti": [Path(d).name for d in ris.documenti]}
             (ris.work_dir / "meta.json").write_text(
@@ -816,7 +839,7 @@ class Api:
         if tipo == "file":
             return Job(sorgente=Path(key), nome=Path(key).stem, lingue_output=lingue, corso=corso,
                        formati=formati)
-        webex = (tipo == "webex") or dl.e_webex(key)
+        webex = (tipo == "webex") or dl.e_webex(key) or recman.e_polimi_recman(key)
         diretto = dl.e_webex_diretto(key)     # link diretto hls.m3u8: niente cookie
         cookies = self._cookies_webex if (webex and not diretto) else None
         if webex and not diretto and not cookies:
