@@ -249,6 +249,9 @@ def info(url: str, cookies: str | None = None) -> dict:
     if not _url_valido(url):
         return {"titolo": "", "durata": None}
     try:
+        from . import recman
+        if recman.e_polimi_recman(url):
+            url = recman.risolvi_link_recman(url, cookies)
         with _copia_cookies(cookies) as ck:
             cmd = _base_cmd(url, ck, None) + ["--skip-download", "--print",
                                               "%(title)s\t%(duration)s", "--", url]
@@ -284,6 +287,11 @@ def scarica(
     if esistenti:
         reporter.log("Audio del link gia' scaricato, lo riuso")
         return esistenti[0]
+
+    from . import recman
+    if recman.e_polimi_recman(url):
+        reporter.log("Risolvo il link PoliMi RecMan verso Webex...")
+        url = recman.risolvi_link_recman(url, cookies)
 
     with _copia_cookies(cookies) as ck:
         return _scarica_con_riprova(url, work_dir, ck, password, reporter, avanzamento)
@@ -415,10 +423,13 @@ def valida_cookies(path: str) -> tuple[bool, str]:
     if not formato_ok:
         return False, Messaggio("Questo non è un file di cookie valido (serve il formato Netscape, "
                                 "non un .txt qualsiasi).", "py.cookie.format")
-    # 'webex.com' deve stare nel CAMPO DOMINIO (il primo) di una riga-cookie,
-    # non comparire da qualche parte nel testo (cosi un file a caso non passa).
-    ha_webex = any("webex.com" in cols[0].lower() for cols in righe_cookie)
-    if not ha_webex:
+    # 'webex.com' o 'polimi.it' (RecMan) deve stare nel CAMPO DOMINIO (il primo)
+    # di una riga-cookie, non comparire da qualche parte nel testo.
+    ha_webex_o_polimi = any(
+        ("webex.com" in cols[0].lower()) or ("polimi.it" in cols[0].lower())
+        for cols in righe_cookie
+    )
+    if not ha_webex_o_polimi:
         return False, Messaggio("Nel file non ci sono cookie di Webex: esportali mentre sei dentro "
                                 "Webex (sulla pagina della registrazione).", "py.cookie.nowebex")
     return True, ""
