@@ -46,12 +46,19 @@ def _dir_dati_sistema() -> Path:
     return base / _NOME_APP
 
 
+def _repo_scrivibile() -> bool:
+    """True se la cartella del repo e' scrivibile (sviluppo locale).
+    In un pacchetto installato (/nix/store, /usr/..., AppImage) la directory e'
+    di sola lettura: in quel caso usiamo la cartella standard dei dati-utente."""
+    return os.access(_REPO, os.W_OK)
+
+
 def dir_dati() -> Path:
     """Cartella base dei dati di lavoro (contiene cache/ e il log di debug)."""
     override = os.environ.get("TRASCRITTORE_DATA")
     if override:
         return Path(override)
-    if _da_eseguibile():
+    if _da_eseguibile() or not _repo_scrivibile():
         return _dir_dati_sistema()
     return _REPO
 
@@ -92,8 +99,9 @@ def risorsa(rel: str) -> Path:
     """Percorso di una risorsa IMPACCHETTATA e di sola lettura (la UI, un'icona, ecc.).
 
     Da eseguibile PyInstaller sta nella cartella temporanea del bundle (`sys._MEIPASS`);
+    da pacchetto Linux/Nix puo' essere indicata da `TRASCRITTORE_RESOURCES`;
     da sorgente, nella radice del repo. Diverso da `dir_dati()`, che è scrivibile."""
-    base = getattr(sys, "_MEIPASS", None) or _REPO
+    base = getattr(sys, "_MEIPASS", None) or os.environ.get("TRASCRITTORE_RESOURCES") or _REPO
     return Path(base) / rel
 
 
