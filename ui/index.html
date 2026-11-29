@@ -360,7 +360,16 @@ try{var _th=localStorage.getItem('ui_theme');if(_th==='dark')document.documentEl
           <input class="input" id="link-in" oninput="onLinkInput(this.value)" onpaste="onLinkPaste(event)" data-i18n-ph="link.ph" placeholder="Incolla un link (Webex, YouTube…) o l'HTML di RecMan">
           <button class="btn primary" id="link-add" onclick="addLink()" data-i18n="link.add">Aggiungi</button>
         </div>
-        <p class="hint" id="link-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> <span data-i18n="link.hint">Webex, YouTube e altri siti. Scarichiamo solo l'audio.</span></p>
+        <p class="hint" id="link-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> <span data-i18n="link.hint">Webex, YouTube, PoliMi RecMan (anche l'intera pagina del corso) e altri siti. Scarichiamo solo l'audio.</span></p>
+        <div class="guide" id="recman-guide" style="margin-top:8px">
+          <button class="guide-h" type="button" onclick="toggleGuida(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg> <span data-i18n="rm.guideh">Importare un intero corso da PoliMi RecMan</span></button>
+          <ol class="guide-s" hidden data-i18n-html="rm.guidesteps">
+            <li>Apri la pagina delle registrazioni su <b>onlineservices.polimi.it</b> (RecMan) e apri una registrazione Webex qualsiasi, così sei loggato su entrambi i siti.</li>
+            <li>Con l'estensione <b>Get cookies.txt LOCALLY</b> clicca <b>Export All Cookies</b> (non <i>Export</i> singolo, altrimenti mancano i cookie di PoliMi).</li>
+            <li>Incolla qui sopra il <b>link della pagina RecMan</b> del corso (oppure l'HTML della pagina), carica il file cookie e premi <b>Aggiungi</b>.</li>
+            <li>L'app ordina le lezioni dalla più vecchia, mostra quante rientrano nella quota di oggi e salta eventuali lezioni già presenti nella cartella scelta.</li>
+          </ol>
+        </div>
         <p class="hint" id="link-direct" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> <span data-i18n="link.direct">Link diretto di Webex: non servono i cookie. Scade presto: avvia la trascrizione subito e non passarlo ad altri (contiene il tuo accesso).</span></p>
         <p class="ob-err" id="link-need-cookie" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span data-i18n="link.needcookie">Per aggiungere una lezione Webex carica prima i cookie (qui sotto).</span></p>
 
@@ -607,8 +616,10 @@ var I18N = {
     's1':'Aggiungi lezioni','tab.file':'File dal PC','tab.link':'Link (Webex, YouTube…)',
     'drop.big':'Scegli audio o video dal PC',
     'drop.sub':'MP4, MP3, WAV, M4A… <a href="#" onclick="event.stopPropagation();sfoglia();return false">sfoglia il computer</a>',
-    'link.ph':'Incolla un link: Webex, YouTube, altro…','link.add':'Aggiungi',
-    'link.hint':'Webex, YouTube e altri siti. Scarichiamo solo l\'audio.',
+    'link.ph':'Incolla un link (Webex, YouTube, PoliMi RecMan…) o l\'HTML di RecMan','link.add':'Aggiungi',
+    'link.hint':'Webex, YouTube, PoliMi RecMan (anche l\'intera pagina del corso) e altri siti. Scarichiamo solo l\'audio.',
+    'rm.guideh':'Importare un intero corso da PoliMi RecMan',
+    'rm.guidesteps':'<li>Apri la pagina delle registrazioni su <b>onlineservices.polimi.it</b> (RecMan) e apri una registrazione Webex qualsiasi, così sei loggato su entrambi i siti.</li><li>Con l\'estensione <b>Get cookies.txt LOCALLY</b> clicca <b>Export All Cookies</b> (non <i>Export</i> singolo, altrimenti mancano i cookie di PoliMi).</li><li>Incolla qui sopra il <b>link della pagina RecMan</b> del corso (oppure l\'HTML della pagina), carica il file cookie e premi <b>Aggiungi</b>.</li><li>L\'app ordina le lezioni dalla più vecchia, mostra quante rientrano nella quota di oggi e salta eventuali lezioni già presenti nella cartella scelta.</li>',
     'link.direct':'Link diretto di Webex: non servono i cookie. Scade presto: avvia la trascrizione subito e non passarlo ad altri (contiene il tuo accesso).',
     'webex.guide2h':'Senza estensione: copia il link diretto',
     'webex.steps2':'<li>Apri la <b>registrazione</b> Webex nel browser (Chrome o Edge) e <b>accedi</b>.</li><li>Premi <b>F12</b> e scegli la scheda <b>Rete</b> (Network).</li><li>Fai partire il video e nella casella <b>Filtro</b> scrivi <b>m3u8</b>.</li><li>Sulla riga <b>hls.m3u8</b>: tasto destro → <b>Copia</b> → <b>Copia URL</b> (se ne vedi due, una è il «preflight»: hanno lo stesso link, va bene una qualsiasi).</li><li>Incollalo qui sopra e premi <b>Aggiungi</b>: non servono i cookie. Il link <b>scade</b>: avvia subito.</li>',
@@ -618,7 +629,7 @@ var I18N = {
     'webex.nopwd':'Nessuna password / chiudi',
     'webex.hint':'Per scaricare una lezione Webex devi caricare i cookie. Li uso solo per il download, non li salvo: vanno ricaricati ogni volta (scadono in fretta).',
     'webex.guideh':'Come scarico i cookie?','webex.guidetime':'(~1 minuto)',
-    'webex.steps':'<li>Installa l\'estensione <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> (Chrome o Edge).</li><li>Apri il <b>link della registrazione</b> Webex nel browser e <b>accedi</b> (aprila).</li><li>Clicca l\'<b>icona dell\'estensione</b> e premi <b>Export</b>.</li><li>Parte il download di un file (di solito chiamato come il sito, es. <i>politecnicomilano.webex.com_cookies.txt</i>).</li><li>Torna qui, premi <b>Carica cookies</b> e scegli quel file.</li>',
+    'webex.steps':'<li>Installa l\'estensione <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> (Chrome o Edge).</li><li>Apri il <b>link della registrazione</b> Webex nel browser e <b>accedi</b> (se usi <b>PoliMi RecMan</b>, tieni aperta anche la pagina su <i>onlineservices.polimi.it</i>).</li><li>Clicca l\'<b>icona dell\'estensione</b> e premi <b>Export</b> — oppure <b>Export All Cookies</b> se importi da <b>PoliMi RecMan</b> (così include sia PoliMi sia Webex).</li><li>Parte il download del file <code>cookies.txt</code>.</li><li>Torna qui, premi <b>Carica cookies</b> e scegli quel file.</li>',
     's2':'Lingue dei documenti',
     's2.sub':'In uscita avrai <b>un documento per ogni lingua</b> qui sotto (Word, o anche .txt/.md: scegli nelle Impostazioni ⚙). La lingua parlata (italiano o inglese) la riconosco da sola.',
     'lang.addph':'Aggiungi una lingua…','go':'Avvia trascrizione',
@@ -772,8 +783,10 @@ var I18N = {
     's1':'Add lectures','tab.file':'File from PC','tab.link':'Link (Webex, YouTube…)',
     'drop.big':'Choose audio or video from your PC',
     'drop.sub':'MP4, MP3, WAV, M4A… <a href="#" onclick="event.stopPropagation();sfoglia();return false">browse your computer</a>',
-    'link.ph':'Paste a link: Webex, YouTube, other…','link.add':'Add',
-    'link.hint':'Webex, YouTube and other sites. We only download the audio.',
+    'link.ph':'Paste a link (Webex, YouTube, PoliMi RecMan…) or RecMan HTML','link.add':'Add',
+    'link.hint':'Webex, YouTube, PoliMi RecMan (even the full course page) and other sites. We only download the audio.',
+    'rm.guideh':'Import a full course from PoliMi RecMan',
+    'rm.guidesteps':'<li>Open the course recordings page on <b>onlineservices.polimi.it</b> (RecMan) and open any Webex recording so you are signed into both sites.</li><li>In the <b>Get cookies.txt LOCALLY</b> extension, click <b>Export All Cookies</b> (not single-tab <i>Export</i>, which misses PoliMi cookies).</li><li>Paste the <b>RecMan course page URL</b> above (or the page HTML), load the cookies file and click <b>Add</b>.</li><li>The app sorts lectures oldest-first, shows how many fit today\'s quota, and skips any already present in your output folder.</li>',
     'link.direct':'Direct Webex link: no cookies needed. It expires soon: start the transcription right away and don\'t share it (it contains your access).',
     'webex.guide2h':'Without the extension: copy the direct link',
     'webex.steps2':'<li>Open the Webex <b>recording</b> in the browser (Chrome or Edge) and <b>sign in</b>.</li><li>Press <b>F12</b> and pick the <b>Network</b> tab.</li><li>Start the video and type <b>m3u8</b> in the <b>Filter</b> box.</li><li>On the <b>hls.m3u8</b> row: right click → <b>Copy</b> → <b>Copy URL</b> (if you see two, one is the «preflight»: same link, either one is fine).</li><li>Paste it above and press <b>Add</b>: no cookies needed. The link <b>expires</b>: start right away.</li>',
@@ -783,7 +796,7 @@ var I18N = {
     'webex.nopwd':'No password / close',
     'webex.hint':'To download a Webex lecture you must load the cookies. I only use them for the download and never save them: reload them each time (they expire quickly).',
     'webex.guideh':'How do I get the cookies?','webex.guidetime':'(~1 minute)',
-    'webex.steps':'<li>Install the <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> extension (Chrome or Edge).</li><li>Open the Webex <b>recording link</b> in the browser and <b>sign in</b> (open it).</li><li>Click the <b>extension icon</b> and press <b>Export</b>.</li><li>A file download starts (usually named after the site, e.g. <i>politecnicomilano.webex.com_cookies.txt</i>).</li><li>Come back here, press <b>Load cookies</b> and pick that file.</li>',
+    'webex.steps':'<li>Install the <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> extension (Chrome or Edge).</li><li>Open the Webex <b>recording link</b> in the browser and <b>sign in</b> (for <b>PoliMi RecMan</b>, also stay logged into <i>onlineservices.polimi.it</i>).</li><li>Click the <b>extension icon</b> and press <b>Export</b> — or <b>Export All Cookies</b> when importing from <b>PoliMi RecMan</b> (so both PoliMi and Webex cookies are included).</li><li>The <code>cookies.txt</code> download starts.</li><li>Come back here, press <b>Load cookies</b> and pick that file.</li>',
     's2':'Document languages',
     's2.sub':'You will get <b>one document per language</b> below (Word, or also .txt/.md: choose in Settings ⚙). I detect the spoken language (Italian or English) on my own.',
     'lang.addph':'Add a language…','go':'Start transcription',
