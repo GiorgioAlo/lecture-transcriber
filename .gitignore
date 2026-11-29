@@ -15,13 +15,18 @@ modelli_cache.json
 # --- Output del build (si rigenerano; alcuni file sono enormi) ---
 packaging/dist/
 packaging/dist-macos/
+packaging/dist-linux/
 packaging/build/
 packaging/build-macos/
+packaging/build-linux/
 # Binari pesanti: NON in git (ffmpeg.exe ~105 MB supera il limite GitHub di 100 MB).
-# Su Windows stanno in locale; per il Mac li scarica la CI.
+# Su Windows stanno in locale; per Mac/Linux li scarica la CI.
 packaging/bin/
 packaging/bin-macos/
+packaging/bin-linux/
 packaging/icon.icns        # generata in CI dall'icona
+result
+result-*
 
 # --- Materiale di test (grande, PERSONALE: lezioni reali con nomi di persone) ---
 # Pattern largo: prende "lezioni da testare", "lezioni da testare 2", ecc.
