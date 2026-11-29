@@ -2,7 +2,7 @@
 # Versioni allineate a requirements-macos.txt e all'ambiente di sviluppo.
 # Su Linux pywebview usa GTK3 + WebKitGTK (tramite PyGObject).
 pywebview==6.2.1
-PyGObject
+PyGObject<3.52          # >=3.52 richiede girepository-2.0 (non presente su ubuntu-22.04)
 google-genai==2.25.0
 keyring==25.7.0
 SecretStorage
