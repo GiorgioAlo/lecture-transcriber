@@ -12,14 +12,13 @@ from pathlib import Path
 ROOT = Path(SPECPATH).parent
 BINL = Path(SPECPATH) / "bin-linux"
 
-binaries = [
-    (str(BINL / "ffmpeg"), "."),
-    (str(BINL / "ffprobe"), "."),
-]
+binaries = []
 
 datas = [
     (str(ROOT / "ui"), "ui"),
     (str(ROOT / "modelli.json"), "."),
+    (str(BINL / "ffmpeg"), "."),
+    (str(BINL / "ffprobe"), "."),
     (str(BINL / "yt-dlp"), "."),
 ]
 
