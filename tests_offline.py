@@ -996,5 +996,105 @@ check("spezzoni diversi -> cartelle diverse",
 check("stesso spezzone -> stessa cartella (ripresa)",
       identita_job(_pezzo) == identita_job(Job(sorgente=Path(r"C:\Lezioni\lez.mp4"), nome="lez", inizio=10.0, minuti=5.0)))
 
+print("\n#  PoliMi RecMan HTML: parsing, ordinamento cronologico, quota e duplicati in cartella")
+from trascrittore import recman as _recman
+_sample_html = """<!DOCTYPE html>
+<html><body>
+<table class="BoxInfoCard"><tr><td><p><b>055700 - COMPUTATIONAL STATISTICS (MANZONI ANDREA)</b></p></td></tr></table>
+<div class='paginator'><div class='paginator_header'>pag. 1/4 (totale:31)</div></div>
+<table class='TableDati' id='transfers'>
+<tbody class='TableDati-tbody'>
+<tr class='dispari'>
+  <td><a href="/recman_frontend/recman_frontend/controller/UserListActivity.do?evn_preview_link=evento&amp;transfer_id=177293&amp;jaf_currentWFID=111">Play</a></td>
+  <td>26/11/2026 13:35</td>
+  <td>055700 - COMPUTATIONAL STATISTICS (MANZONI ANDREA)</td>
+  <td>Lezione</td>
+  <td>Lecture 19. Data Assimilation (I)</td>
+  <td></td>
+  <td>86 min</td>
+  <td>577 MB</td>
+</tr>
+<tr class='pari'>
+  <td><a href="/recman_frontend/recman_frontend/controller/UserListActivity.do?evn_preview_link=evento&amp;transfer_id=172452&amp;jaf_currentWFID=111">Play</a></td>
+  <td>02/11/2026 13:32</td>
+  <td>055700 - COMPUTATIONAL STATISTICS (MANZONI ANDREA)</td>
+  <td>Laboratorio</td>
+  <td>Lab 8 - Gaussian Process Regression</td>
+  <td></td>
+  <td>91 min</td>
+  <td>157 MB</td>
+</tr>
+<tr class='dispari'>
+  <td><a href="/recman_frontend/recman_frontend/controller/UserListActivity.do?evn_preview_link=evento&amp;transfer_id=174472&amp;jaf_currentWFID=111">Play</a></td>
+  <td>09/11/2026 13:31</td>
+  <td>055700 - COMPUTATIONAL STATISTICS (MANZONI ANDREA)</td>
+  <td>Lezione</td>
+  <td>Lecture 15. Forward Uncertainty Quantification (II)</td>
+  <td></td>
+  <td>101 min</td>
+  <td>492 MB</td>
+</tr>
+</tbody></table></body></html>"""
+
+check("e_html_recman riconosce HTML PoliMi RecMan", _recman.e_html_recman(_sample_html))
+check("e_html_recman rifiuta un link semplice", not _recman.e_html_recman("https://politecnicomilano.webex.com/abc"))
+_rm = _recman.estrai_registrazioni(_sample_html)
+check("corso estratto correttamente", "COMPUTATIONAL STATISTICS" in _rm["corso"])
+check("paginazione estratta (1/4, totale 31)", _rm["pagina"] == 1 and _rm["pagine"] == 4 and _rm["totale_pagina"] == 31)
+check("estratte 3 registrazioni", len(_rm["registrazioni"]) == 3)
+check("ordinate dalla piu' vecchia alla piu' recente",
+      [r["transfer_id"] for r in _rm["registrazioni"]] == ["172452", "174472", "177293"])
+check("URL risolto su onlineservices.polimi.it",
+      _rm["registrazioni"][0]["url"].startswith("https://onlineservices.polimi.it/recman_frontend/"))
+check("durate estratte in minuti", [r["durata_min"] for r in _rm["registrazioni"]] == [91, 101, 86])
+
+# Quota: 91 min = 10 req, 101 min = 11 req, 86 min = 9 req -> con 22 req ci stanno le prime 2 (10+11=21 <= 22)
+_q = _recman.stima_quota(_rm["registrazioni"], richieste_rimaste=22, max_blocco_min=10)
+check("stima_quota: prime 2 registrazioni rientrano in 22 richieste",
+      _q["quante_ci_stanno"] == 2 and _q["escluse"] == 1 and _q["minuti_inclusi"] == 192)
+_q_all = _recman.stima_quota(_rm["registrazioni"], richieste_rimaste=50, max_blocco_min=10)
+check("stima_quota: con 50 richieste rientrano tutte e 3", _q_all["quante_ci_stanno"] == 3 and _q_all["escluse"] == 0)
+
+# Identita' stabile RecMan: cambia jaf_currentWFID ma transfer_id resta uguale
+_u1 = "https://onlineservices.polimi.it/recman_frontend/recman_frontend/controller/UserListActivity.do?evn_preview_link=evento&transfer_id=177293&jaf_currentWFID=111"
+_u2 = "https://onlineservices.polimi.it/recman_frontend/recman_frontend/controller/UserListActivity.do?evn_preview_link=evento&transfer_id=177293&jaf_currentWFID=999"
+check("identita_job RecMan e' stabile al cambio di sessione", identita_job(Job(url=_u1)) == identita_job(Job(url=_u2)) == "polimi-recman:177293")
+
+# Duplicati in cartella di destinazione
+_ddir = Path(_tf.mkdtemp())
+(_ddir / "Lab_8_-_Gaussian_Process_Regression_IT.docx").write_text("x", encoding="utf-8")
+(_ddir / "Lecture_19_Data_Assimilation_I_EN.md").write_text("x", encoding="utf-8")
+_dups = _recman.trova_duplicati_cartella(
+    _ddir,
+    [{"path": r["url"], "nome": r["titolo"]} for r in _rm["registrazioni"]],
+)
+check("trova_duplicati_cartella rileva i 2 titoli gia' trascritti",
+      len(_dups) == 2 and {d["nome"] for d in _dups} == {
+          "Lab 8 - Gaussian Process Regression",
+          "Lecture 19. Data Assimilation (I)",
+      })
+
+# Cookie PoliMi accettati da valida_cookies
+_pck = _ddir / "polimi_cookies.txt"
+_pck.write_text("# Netscape HTTP Cookie File\n#HttpOnly_.onlineservices.polimi.it\tTRUE\t/\tTRUE\t0\tJSESSIONID\tabc\n", encoding="utf-8")
+check("valida_cookies accetta cookie di polimi.it", download.valida_cookies(str(_pck))[0] is True)
+
+# e_pagina_recman distingue pagina elenco da singola registrazione
+_rm_page_url = "https://onlineservices.polimi.it/recman_frontend/recman_frontend/controller/UserListActivity.do?jaf_currentWFID=111"
+check("e_pagina_recman riconosce URL pagina elenco RecMan", _recman.e_pagina_recman(_rm_page_url))
+check("e_pagina_recman rifiuta URL singola registrazione (transfer_id)", not _recman.e_pagina_recman(_u1))
+
+# _ha_cookie_polimi / scarica_html_recman rileva cookies.txt solo-Webex
+_wck = _ddir / "webex_only_cookies.txt"
+_wck.write_text("# Netscape HTTP Cookie File\n.webex.com\tTRUE\t/\tTRUE\t0\tsess\t123\n", encoding="utf-8")
+check("_ha_cookie_polimi True con cookie polimi.it", _recman._ha_cookie_polimi(_recman._carica_cookiejar(str(_pck))))
+check("_ha_cookie_polimi False con cookie solo webex.com", not _recman._ha_cookie_polimi(_recman._carica_cookiejar(str(_wck))))
+try:
+    _recman.scarica_html_recman(_rm_page_url, str(_wck))
+    check("scarica_html_recman rifiuta cookie solo-Webex", False)
+except _recman.DownloadFallito as _e:
+    check("scarica_html_recman rifiuta cookie solo-Webex con codice nopolimi",
+          getattr(_e.args[0], "codice", "") == "py.dl.recman.nopolimi")
+
 print(f"\n==== RISULTATO: {ok} PASS, {ko} FAIL ====")
 raise SystemExit(1 if ko else 0)

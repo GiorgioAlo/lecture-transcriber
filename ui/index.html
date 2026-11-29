@@ -234,6 +234,18 @@ body{margin:0;background:var(--app);color:var(--fg);font-family:var(--font);line
 .modal .pick .pt .p2{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .modal .pick.chosen .fi{background:var(--ok-soft);color:var(--ok)}
 .modal .row-btn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modal.wide{max-width:560px}
+.rm-note{font-size:12.5px;line-height:1.45;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--window);margin:0 0 12px;color:var(--fg)}
+.rm-note.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--border));background:color-mix(in srgb,var(--warn) 10%,var(--window))}
+.rm-note.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--border));background:color-mix(in srgb,var(--ok) 10%,var(--window))}
+.rm-list{list-style:none;margin:0 0 12px;padding:0;max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--window)}
+.rm-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12.5px}
+.rm-list li:last-child{border-bottom:none}
+.rm-list li.over{opacity:.52}
+.rm-list .rm-idx{font-variant-numeric:tabular-nums;color:var(--muted);min-width:22px}
+.rm-list .rm-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.rm-list .rm-meta{flex:none;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rm-list .rm-tag{flex:none;font-size:10.5px;padding:2px 6px;border-radius:999px;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);font-weight:600}
 .modal .row-btn .grow{flex:1}
 .modal .linklike{background:transparent;border:0;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 2px;text-decoration:underline}
 .modal .linklike:hover{color:var(--fg)}
@@ -345,10 +357,19 @@ try{var _th=localStorage.getItem('ui_theme');if(_th==='dark')document.documentEl
 
       <div class="panel" id="panel-link" hidden>
         <div class="field">
-          <input class="input" id="link-in" oninput="onLinkInput(this.value)" data-i18n-ph="link.ph" placeholder="Incolla un link: Webex, YouTube, altro…">
+          <input class="input" id="link-in" oninput="onLinkInput(this.value)" onpaste="onLinkPaste(event)" data-i18n-ph="link.ph" placeholder="Incolla un link (Webex, YouTube…) o l'HTML di RecMan">
           <button class="btn primary" id="link-add" onclick="addLink()" data-i18n="link.add">Aggiungi</button>
         </div>
-        <p class="hint" id="link-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> <span data-i18n="link.hint">Webex, YouTube e altri siti. Scarichiamo solo l'audio.</span></p>
+        <p class="hint" id="link-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> <span data-i18n="link.hint">Webex, YouTube, PoliMi RecMan (anche l'intera pagina del corso) e altri siti. Scarichiamo solo l'audio.</span></p>
+        <div class="guide" id="recman-guide" style="margin-top:8px">
+          <button class="guide-h" type="button" onclick="toggleGuida(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg> <span data-i18n="rm.guideh">Importare un intero corso da PoliMi RecMan</span></button>
+          <ol class="guide-s" hidden data-i18n-html="rm.guidesteps">
+            <li>Apri la pagina delle registrazioni su <b>onlineservices.polimi.it</b> (RecMan) e apri una registrazione Webex qualsiasi, così sei loggato su entrambi i siti.</li>
+            <li>Con l'estensione <b>Get cookies.txt LOCALLY</b> clicca <b>Export All Cookies</b> (non <i>Export</i> singolo, altrimenti mancano i cookie di PoliMi).</li>
+            <li>Incolla qui sopra il <b>link della pagina RecMan</b> del corso (oppure l'HTML della pagina), carica il file cookie e premi <b>Aggiungi</b>.</li>
+            <li>L'app ordina le lezioni dalla più vecchia, mostra quante rientrano nella quota di oggi e salta eventuali lezioni già presenti nella cartella scelta.</li>
+          </ol>
+        </div>
         <p class="hint" id="link-direct" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> <span data-i18n="link.direct">Link diretto di Webex: non servono i cookie. Scade presto: avvia la trascrizione subito e non passarlo ad altri (contiene il tuo accesso).</span></p>
         <p class="ob-err" id="link-need-cookie" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span data-i18n="link.needcookie">Per aggiungere una lezione Webex carica prima i cookie (qui sotto).</span></p>
 
@@ -424,6 +445,7 @@ try{var _th=localStorage.getItem('ui_theme');if(_th==='dark')document.documentEl
         <div class="qsec" id="sec-done" hidden>
           <div class="qhead-row">
             <p class="qhead"><span data-i18n="sec.done">Completate</span> <span class="qcount" id="count-done"></span></p>
+            <button class="qclear" id="btn-riprova-tutte" hidden onclick="riprovaTutte()" data-i18n="retryall" data-i18n-title="retryall.title" title="Riprova tutte le lezioni fallite nella stessa cartella">Riprova fallite</button>
             <button class="qclear" onclick="svuotaCacheGlobale()" data-i18n-title="clear.title" title="Elimina tutte le completate e svuota la cache">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
               <span data-i18n="clear">Svuota</span>
@@ -463,6 +485,40 @@ try{var _th=localStorage.getItem('ui_theme');if(_th==='dark')document.documentEl
       <span class="grow"></span>
       <button class="btn ghost" onclick="chiudiConferma()" data-i18n="cancel">Annulla</button>
       <button class="btn danger" id="cf-ok" onclick="eseguiConferma()">Conferma</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ask-recman" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true">
+    <h3 id="rm-title">Registrazioni PoliMi RecMan</h3>
+    <p id="rm-sub"></p>
+    <div class="rm-note" id="rm-pag" hidden></div>
+    <div class="rm-note" id="rm-quota"></div>
+    <ul class="rm-list" id="rm-list"></ul>
+    <div class="rm-note warn" id="rm-cookie-warn" hidden>
+      <span data-i18n="rm.needcookie">Per scaricare da PoliMi RecMan carica i cookie (esportati da onlineservices.polimi.it / Webex).</span>
+      <button class="btn ghost mini" style="margin-left:8px" onclick="caricaCookies()" data-i18n="webex.load">Carica cookies</button>
+    </div>
+    <div class="row-btn">
+      <button class="btn ghost" onclick="chiudiRecMan()" data-i18n="cancel">Annulla</button>
+      <span class="grow"></span>
+      <button class="btn ghost" id="rm-add-all" hidden onclick="confermaRecMan(true)"></button>
+      <button class="btn primary" id="rm-add-fit" onclick="confermaRecMan(false)"></button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ask-dups" hidden>
+  <div class="modal wide" role="dialog" aria-modal="true">
+    <h3 data-i18n="dups.title">Trascrizioni già presenti</h3>
+    <p id="dups-msg"></p>
+    <ul class="rm-list" id="dups-list"></ul>
+    <div class="row-btn">
+      <button class="btn ghost" onclick="chiudiDups()" data-i18n="cancel">Annulla</button>
+      <span class="grow"></span>
+      <button class="btn ghost" onclick="proseguiDups(false)" data-i18n="dups.keep">Tieni tutte e avvia</button>
+      <button class="btn primary" onclick="proseguiDups(true)" data-i18n="dups.remove">Rimuovi e avvia</button>
     </div>
   </div>
 </div>
@@ -560,8 +616,10 @@ var I18N = {
     's1':'Aggiungi lezioni','tab.file':'File dal PC','tab.link':'Link (Webex, YouTube…)',
     'drop.big':'Scegli audio o video dal PC',
     'drop.sub':'MP4, MP3, WAV, M4A… <a href="#" onclick="event.stopPropagation();sfoglia();return false">sfoglia il computer</a>',
-    'link.ph':'Incolla un link: Webex, YouTube, altro…','link.add':'Aggiungi',
-    'link.hint':'Webex, YouTube e altri siti. Scarichiamo solo l\'audio.',
+    'link.ph':'Incolla un link (Webex, YouTube, PoliMi RecMan…) o l\'HTML di RecMan','link.add':'Aggiungi',
+    'link.hint':'Webex, YouTube, PoliMi RecMan (anche l\'intera pagina del corso) e altri siti. Scarichiamo solo l\'audio.',
+    'rm.guideh':'Importare un intero corso da PoliMi RecMan',
+    'rm.guidesteps':'<li>Apri la pagina delle registrazioni su <b>onlineservices.polimi.it</b> (RecMan) e apri una registrazione Webex qualsiasi, così sei loggato su entrambi i siti.</li><li>Con l\'estensione <b>Get cookies.txt LOCALLY</b> clicca <b>Export All Cookies</b> (non <i>Export</i> singolo, altrimenti mancano i cookie di PoliMi).</li><li>Incolla qui sopra il <b>link della pagina RecMan</b> del corso (oppure l\'HTML della pagina), carica il file cookie e premi <b>Aggiungi</b>.</li><li>L\'app ordina le lezioni dalla più vecchia, mostra quante rientrano nella quota di oggi e salta eventuali lezioni già presenti nella cartella scelta.</li>',
     'link.direct':'Link diretto di Webex: non servono i cookie. Scade presto: avvia la trascrizione subito e non passarlo ad altri (contiene il tuo accesso).',
     'webex.guide2h':'Senza estensione: copia il link diretto',
     'webex.steps2':'<li>Apri la <b>registrazione</b> Webex nel browser (Chrome o Edge) e <b>accedi</b>.</li><li>Premi <b>F12</b> e scegli la scheda <b>Rete</b> (Network).</li><li>Fai partire il video e nella casella <b>Filtro</b> scrivi <b>m3u8</b>.</li><li>Sulla riga <b>hls.m3u8</b>: tasto destro → <b>Copia</b> → <b>Copia URL</b> (se ne vedi due, una è il «preflight»: hanno lo stesso link, va bene una qualsiasi).</li><li>Incollalo qui sopra e premi <b>Aggiungi</b>: non servono i cookie. Il link <b>scade</b>: avvia subito.</li>',
@@ -571,7 +629,7 @@ var I18N = {
     'webex.nopwd':'Nessuna password / chiudi',
     'webex.hint':'Per scaricare una lezione Webex devi caricare i cookie. Li uso solo per il download, non li salvo: vanno ricaricati ogni volta (scadono in fretta).',
     'webex.guideh':'Come scarico i cookie?','webex.guidetime':'(~1 minuto)',
-    'webex.steps':'<li>Installa l\'estensione <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> (Chrome o Edge).</li><li>Apri il <b>link della registrazione</b> Webex nel browser e <b>accedi</b> (aprila).</li><li>Clicca l\'<b>icona dell\'estensione</b> e premi <b>Export</b>.</li><li>Parte il download di un file (di solito chiamato come il sito, es. <i>politecnicomilano.webex.com_cookies.txt</i>).</li><li>Torna qui, premi <b>Carica cookies</b> e scegli quel file.</li>',
+    'webex.steps':'<li>Installa l\'estensione <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> (Chrome o Edge).</li><li>Apri il <b>link della registrazione</b> Webex nel browser e <b>accedi</b> (se usi <b>PoliMi RecMan</b>, tieni aperta anche la pagina su <i>onlineservices.polimi.it</i>).</li><li>Clicca l\'<b>icona dell\'estensione</b> e premi <b>Export</b> — oppure <b>Export All Cookies</b> se importi da <b>PoliMi RecMan</b> (così include sia PoliMi sia Webex).</li><li>Parte il download del file <code>cookies.txt</code>.</li><li>Torna qui, premi <b>Carica cookies</b> e scegli quel file.</li>',
     's2':'Lingue dei documenti',
     's2.sub':'In uscita avrai <b>un documento per ogni lingua</b> qui sotto (Word, o anche .txt/.md: scegli nelle Impostazioni ⚙). La lingua parlata (italiano o inglese) la riconosco da sola.',
     'lang.addph':'Aggiungi una lingua…','go':'Avvia trascrizione',
@@ -699,7 +757,25 @@ var I18N = {
     'py.key.nosave':'Non riesco a salvare la chiave nel gestore delle password del sistema.',
     'py.cookie.unreadable':'Non riesco a leggere il file.',
     'py.cookie.format':'Questo non è un file di cookie valido (serve il formato Netscape, non un .txt qualsiasi).',
-    'py.cookie.nowebex':'Nel file non ci sono cookie di Webex: esportali mentre sei dentro Webex (sulla pagina della registrazione).'
+    'py.cookie.nowebex':'Nel file non ci sono cookie di Webex: esportali mentre sei dentro Webex (sulla pagina della registrazione).',
+    'py.dl.recman':'Non riesco ad aprire il link PoliMi RecMan: la sessione PoliMi potrebbe essere scaduta (riesporta con «Export All Cookies»).',
+    'py.dl.recman.nopolimi':'Nel file cookies.txt mancano i cookie di onlineservices.polimi.it: usa «Export All Cookies» nell\'estensione.',
+    'retryall':'Riprova fallite','retryall.title':'Riprova tutte le lezioni fallite nella stessa cartella',
+    'rm.loadingTitle':'Lettura pagina RecMan…','rm.loadingDesc':'Sto scaricando l\'elenco delle registrazioni da PoliMi RecMan.',
+    'rm.title':'Registrazioni trovate','rm.sub':'{n} registrazioni · durata totale ~{dur} (ordinate dalla più vecchia).',
+    'rm.pag':'Questa pagina contiene {n} registrazioni su {tot}. Se le vuoi tutte, clicca «tutte» su RecMan prima di copiare il link o l\'HTML.',
+    'rm.quota.ok':'Tutte le {tot} registrazioni rientrano nella quota giornaliera di oggi.',
+    'rm.quota.partial':'Con la quota di oggi rientrano solo le prime {fit} registrazioni (le più vecchie, ~{dur}). Le altre {ex} superano il limite giornaliero.',
+    'rm.quota.zero':'La quota di oggi non basta nemmeno per la prima registrazione (~{dur} rimasti).',
+    'rm.over':'oltre quota oggi',
+    'rm.needcookie':'Per scaricare da PoliMi RecMan carica cookies.txt esportato con «Export All Cookies» (include sia onlineservices.polimi.it sia Webex).',
+    'rm.addfit':'Aggiungi le prime {n} (più vecchie)','rm.addall':'Aggiungi tutte ({n})','rm.addn':'Aggiungi {n} registrazioni',
+    'rm.emptyTitle':'Nessuna registrazione trovata','rm.emptyDesc':'Non ho trovato righe di registrazioni nell\'HTML incollato.',
+    'rm.addedTitle':'Registrazioni aggiunte','rm.addedDesc':'Aggiunte {n} registrazioni in coda (dalla più vecchia).',
+    'dups.title':'Trascrizioni già presenti',
+    'dups.msg':'Nella cartella scelta ci sono già trascrizioni con lo stesso titolo per {n} registrazioni. Vuoi rimuoverle dalla coda?',
+    'dups.keep':'Tieni tutte e avvia','dups.remove':'Rimuovi e avvia',
+    'dups.allRemovedTitle':'Nessuna lezione rimasta','dups.allRemovedDesc':'Tutte le registrazioni in coda erano già presenti nella cartella scelta.'
   },
   en: {
     'theme.dark':'Dark theme','theme.light':'Light theme',
@@ -707,8 +783,10 @@ var I18N = {
     's1':'Add lectures','tab.file':'File from PC','tab.link':'Link (Webex, YouTube…)',
     'drop.big':'Choose audio or video from your PC',
     'drop.sub':'MP4, MP3, WAV, M4A… <a href="#" onclick="event.stopPropagation();sfoglia();return false">browse your computer</a>',
-    'link.ph':'Paste a link: Webex, YouTube, other…','link.add':'Add',
-    'link.hint':'Webex, YouTube and other sites. We only download the audio.',
+    'link.ph':'Paste a link (Webex, YouTube, PoliMi RecMan…) or RecMan HTML','link.add':'Add',
+    'link.hint':'Webex, YouTube, PoliMi RecMan (even the full course page) and other sites. We only download the audio.',
+    'rm.guideh':'Import a full course from PoliMi RecMan',
+    'rm.guidesteps':'<li>Open the course recordings page on <b>onlineservices.polimi.it</b> (RecMan) and open any Webex recording so you are signed into both sites.</li><li>In the <b>Get cookies.txt LOCALLY</b> extension, click <b>Export All Cookies</b> (not single-tab <i>Export</i>, which misses PoliMi cookies).</li><li>Paste the <b>RecMan course page URL</b> above (or the page HTML), load the cookies file and click <b>Add</b>.</li><li>The app sorts lectures oldest-first, shows how many fit today\'s quota, and skips any already present in your output folder.</li>',
     'link.direct':'Direct Webex link: no cookies needed. It expires soon: start the transcription right away and don\'t share it (it contains your access).',
     'webex.guide2h':'Without the extension: copy the direct link',
     'webex.steps2':'<li>Open the Webex <b>recording</b> in the browser (Chrome or Edge) and <b>sign in</b>.</li><li>Press <b>F12</b> and pick the <b>Network</b> tab.</li><li>Start the video and type <b>m3u8</b> in the <b>Filter</b> box.</li><li>On the <b>hls.m3u8</b> row: right click → <b>Copy</b> → <b>Copy URL</b> (if you see two, one is the «preflight»: same link, either one is fine).</li><li>Paste it above and press <b>Add</b>: no cookies needed. The link <b>expires</b>: start right away.</li>',
@@ -718,7 +796,7 @@ var I18N = {
     'webex.nopwd':'No password / close',
     'webex.hint':'To download a Webex lecture you must load the cookies. I only use them for the download and never save them: reload them each time (they expire quickly).',
     'webex.guideh':'How do I get the cookies?','webex.guidetime':'(~1 minute)',
-    'webex.steps':'<li>Install the <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> extension (Chrome or Edge).</li><li>Open the Webex <b>recording link</b> in the browser and <b>sign in</b> (open it).</li><li>Click the <b>extension icon</b> and press <b>Export</b>.</li><li>A file download starts (usually named after the site, e.g. <i>politecnicomilano.webex.com_cookies.txt</i>).</li><li>Come back here, press <b>Load cookies</b> and pick that file.</li>',
+    'webex.steps':'<li>Install the <a href="#" onclick="apriLink(\'https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc\');return false">Get cookies.txt LOCALLY</a> extension (Chrome or Edge).</li><li>Open the Webex <b>recording link</b> in the browser and <b>sign in</b> (for <b>PoliMi RecMan</b>, also stay logged into <i>onlineservices.polimi.it</i>).</li><li>Click the <b>extension icon</b> and press <b>Export</b> — or <b>Export All Cookies</b> when importing from <b>PoliMi RecMan</b> (so both PoliMi and Webex cookies are included).</li><li>The <code>cookies.txt</code> download starts.</li><li>Come back here, press <b>Load cookies</b> and pick that file.</li>',
     's2':'Document languages',
     's2.sub':'You will get <b>one document per language</b> below (Word, or also .txt/.md: choose in Settings ⚙). I detect the spoken language (Italian or English) on my own.',
     'lang.addph':'Add a language…','go':'Start transcription',
@@ -846,7 +924,25 @@ var I18N = {
     'py.key.nosave':'I can\'t save the key in the system password manager.',
     'py.cookie.unreadable':'I can\'t read the file.',
     'py.cookie.format':'This is not a valid cookie file (it must be in Netscape format, not just any .txt).',
-    'py.cookie.nowebex':'There are no Webex cookies in the file: export them while you are inside Webex (on the recording page).'
+    'py.cookie.nowebex':'There are no Webex cookies in the file: export them while you are inside Webex (on the recording page).',
+    'py.dl.recman':'I couldn\'t open the PoliMi RecMan link: your PoliMi session may have expired (re-export using "Export All Cookies").',
+    'py.dl.recman.nopolimi':'Your cookies.txt is missing onlineservices.polimi.it cookies: click "Export All Cookies" in the extension.',
+    'retryall':'Retry failed','retryall.title':'Retry all failed lectures using the same output folder',
+    'rm.loadingTitle':'Reading RecMan page…','rm.loadingDesc':'Fetching the recordings list from PoliMi RecMan.',
+    'rm.title':'Recordings found','rm.sub':'{n} recordings · total duration ~{dur} (sorted oldest first).',
+    'rm.pag':'This page contains {n} of {tot} recordings. Click "all" ("tutte") on RecMan before copying the link or HTML if you want all of them.',
+    'rm.quota.ok':'All {tot} recordings fit within today\'s daily quota.',
+    'rm.quota.partial':'Only the first {fit} recordings fit in today\'s quota (oldest first, ~{dur}). The remaining {ex} exceed today\'s limit.',
+    'rm.quota.zero':'Today\'s remaining quota (~{dur}) is not enough for the first recording.',
+    'rm.over':'over today\'s quota',
+    'rm.needcookie':'To download from PoliMi RecMan, load cookies.txt exported with "Export All Cookies" (includes both onlineservices.polimi.it and Webex).',
+    'rm.addfit':'Add first {n} (oldest)','rm.addall':'Add all ({n})','rm.addn':'Add {n} recordings',
+    'rm.emptyTitle':'No recordings found','rm.emptyDesc':'I couldn\'t find any recording rows in the pasted HTML.',
+    'rm.addedTitle':'Recordings added','rm.addedDesc':'Added {n} recordings to the queue (oldest first).',
+    'dups.title':'Existing transcriptions found',
+    'dups.msg':'{n} queued recordings already have transcriptions with the same title in the selected folder. Do you want to remove them from the queue?',
+    'dups.keep':'Keep all & start','dups.remove':'Remove & start',
+    'dups.allRemovedTitle':'No lectures left','dups.allRemovedDesc':'All queued recordings already had transcriptions in the selected folder.'
   }
 };
 var LANG = null;
@@ -1145,10 +1241,27 @@ function _chiudiMenuLingue(){ var m=document.getElementById('menu'); if(m) m.hid
 var _cookiesOk = false;
 /* link di webex.com o di un suo sottodominio: si guarda l'HOST, non una sottostringa
    ('webex.com.altrosito.io' NON e' Webex). Stessa regola di download.e_webex in Python */
+function _isPolimiRecMan(v){
+  var u;
+  try{ u = new URL(String(v||'').trim()); }catch(e){ return false; }
+  var h = u.hostname.toLowerCase().replace(/\.$/, '');
+  return (h === 'polimi.it' || /\.polimi\.it$/.test(h)) && u.pathname.toLowerCase().indexOf('recman_frontend') >= 0;
+}
+function _isPaginaRecMan(v){
+  if(!_isPolimiRecMan(v)) return false;
+  return !/[?&](transfer_id|evn_preview_link)=/i.test(String(v||''));
+}
+function _sembraHtmlRecman(v){
+  var s = String(v||'');
+  if(s.length < 40) return false;
+  var low = s.toLowerCase();
+  return (low.indexOf('<table') >= 0 || low.indexOf('<tr') >= 0) &&
+    (low.indexOf('evn_preview_link') >= 0 || low.indexOf('recman_frontend') >= 0 || low.indexOf("id='transfers'") >= 0 || low.indexOf('id="transfers"') >= 0);
+}
 function _isWebex(v){
   var h;
   try{ h = new URL(String(v||'').trim()).hostname.toLowerCase().replace(/\.$/, ''); }catch(e){ return false; }
-  return h === 'webex.com' || /\.webex\.com$/.test(h);
+  return h === 'webex.com' || /\.webex\.com$/.test(h) || _isPolimiRecMan(v);
 }
 /* link DIRETTO al flusso Webex (hls.m3u8, copiato da F12 → Rete): il permesso e' nel
    link, quindi NIENTE cookie (stessa regola di download.e_webex_diretto in Python) */
@@ -1193,6 +1306,11 @@ function aggiornaSezioni(){
   document.getElementById('count-todo').textContent = nTodo ? '('+nTodo+')' : '';
   document.getElementById('count-done').textContent = nDone ? '('+nDone+')' : '';
   document.getElementById('qempty').hidden = (nTodo + nDone) !== 0;
+  var btnRetryAll = document.getElementById('btn-riprova-tutte');
+  if(btnRetryAll){
+    var nErr = document.querySelectorAll('#queue-done .qitem[data-state="error"]').length;
+    btnRetryAll.hidden = (nErr < 2);
+  }
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
@@ -1254,9 +1372,28 @@ function sfoglia(){
   api().scegli_file();
 }
 function appFileScelti(files){ (files||[]).forEach(function(f){ addItem(f.nome, f.sub, 'file', f.path); }); }
+function onLinkPaste(ev){
+  var cd = ev && (ev.clipboardData || window.clipboardData);
+  var txt = cd ? (cd.getData('text/plain') || cd.getData('text/html') || '') : '';
+  if(_sembraHtmlRecman(txt)){
+    ev.preventDefault();
+    importaHtmlRecman(txt);
+  }
+}
 function addLink(){
   var el = document.getElementById('link-in'); var v = el.value.trim();
   if(!v){ el.focus(); return; }
+  if(_sembraHtmlRecman(v)){
+    el.value = ''; onLinkInput('');
+    importaHtmlRecman(v);
+    return;
+  }
+  if(_isPaginaRecMan(v)){
+    if(!_cookiesOk){ toast('warn',t('t.needCookiesTitle'),t('t.needCookiesDesc')); return; }
+    el.value = ''; onLinkInput('');
+    importaUrlRecman(v);
+    return;
+  }
   var isWebex = _isWebex(v);
   if(_webexCookie(v) && !_cookiesOk){ toast('warn',t('t.needCookiesTitle'),t('t.needCookiesDesc')); return; }
   var pwd = _webexCookie(v) ? (document.getElementById('webex-pwd')||{}).value : '';
@@ -1266,6 +1403,101 @@ function addLink(){
   if(li && pwd) li.dataset.password = pwd;
   aggiornaInfoLink(v);                       // prova a leggere titolo + durata
   el.value=''; resetPwdWebex(); onLinkInput('');
+}
+var _recmanData = null;
+function _fmtMin(m){
+  m = Math.max(0, Math.round(m || 0));
+  var h = Math.floor(m / 60), r = m % 60;
+  if(!h) return r + ' min';
+  return r ? (h + ' h ' + r + ' min') : (h + ' h');
+}
+function _mostraModaleRecMan(res){
+  if(!res || !res.ok || !res.registrazioni || !res.registrazioni.length){
+    var errMsg = (res && res.errore) ? tr(res.errore) : t('rm.emptyDesc');
+    toast('warn', t('rm.emptyTitle'), errMsg);
+    return;
+  }
+  _recmanData = res;
+  var regs = res.registrazioni, q = res.quota || {};
+  document.getElementById('rm-title').textContent = res.corso ? res.corso : t('rm.title');
+  document.getElementById('rm-sub').textContent = t('rm.sub', {n: regs.length, dur: _fmtMin(q.minuti_totali)});
+  var pagEl = document.getElementById('rm-pag');
+  if(res.totale_pagina && res.totale_pagina > regs.length){
+    pagEl.textContent = t('rm.pag', {n: regs.length, tot: res.totale_pagina});
+    pagEl.hidden = false;
+  } else {
+    pagEl.hidden = true;
+  }
+  var qEl = document.getElementById('rm-quota');
+  var fit = q.quante_ci_stanno != null ? q.quante_ci_stanno : regs.length;
+  var ex = q.escluse || 0;
+  if(ex > 0 && fit > 0){
+    qEl.className = 'rm-note warn';
+    qEl.textContent = t('rm.quota.partial', {fit: fit, dur: _fmtMin(q.minuti_inclusi), ex: ex});
+  } else if(fit === 0){
+    qEl.className = 'rm-note warn';
+    qEl.textContent = t('rm.quota.zero', {dur: _fmtMin(q.minuti_rimasti)});
+  } else {
+    qEl.className = 'rm-note ok';
+    qEl.textContent = t('rm.quota.ok', {tot: regs.length});
+  }
+  var ul = document.getElementById('rm-list');
+  ul.innerHTML = regs.map(function(r, idx){
+    var over = idx >= fit;
+    var meta = [r.data ? r.data.split(' ')[0] : '', r.durata_min ? (r.durata_min + ' min') : ''].filter(Boolean).join(' · ');
+    return '<li class="'+(over?'over':'')+'">'
+      +'<span class="rm-idx">#'+(idx+1)+'</span>'
+      +'<span class="rm-title" title="'+esc(r.titolo)+'">'+esc(r.titolo)+'</span>'
+      +(over ? '<span class="rm-tag">'+esc(t('rm.over'))+'</span>' : '')
+      +'<span class="rm-meta">'+esc(meta)+'</span>'
+      +'</li>';
+  }).join('');
+  document.getElementById('rm-cookie-warn').hidden = _cookiesOk;
+  if(!_cookiesOk){
+    var wc = document.getElementById('webex-cookie'); if(wc) wc.hidden = false;
+  }
+  var btnAll = document.getElementById('rm-add-all');
+  var btnFit = document.getElementById('rm-add-fit');
+  if(ex > 0 && fit > 0){
+    btnAll.hidden = false;
+    btnAll.textContent = t('rm.addall', {n: regs.length});
+    btnFit.textContent = t('rm.addfit', {n: fit});
+  } else {
+    btnAll.hidden = true;
+    btnFit.textContent = t('rm.addn', {n: regs.length});
+  }
+  document.getElementById('ask-recman').hidden = false;
+}
+function importaHtmlRecman(htmlText){
+  if(!api() || !api().analizza_html_recman){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
+  Promise.resolve(api().analizza_html_recman(htmlText)).then(_mostraModaleRecMan);
+}
+function importaUrlRecman(url){
+  if(!api() || !api().analizza_url_recman){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
+  toast('info', t('rm.loadingTitle'), t('rm.loadingDesc'));
+  Promise.resolve(api().analizza_url_recman(url)).then(_mostraModaleRecMan);
+}
+function chiudiRecMan(){
+  document.getElementById('ask-recman').hidden = true;
+  _recmanData = null;
+}
+function confermaRecMan(tutte){
+  if(!_recmanData || !_recmanData.registrazioni) return chiudiRecMan();
+  var regs = _recmanData.registrazioni;
+  var fit = (_recmanData.quota && _recmanData.quota.quante_ci_stanno != null) ? _recmanData.quota.quante_ci_stanno : regs.length;
+  var scelte = (tutte || fit === 0) ? regs : regs.slice(0, fit);
+  var aggiunte = 0;
+  // addItem inserisce in CIMA a #queue-todo: iterando dal fondo, la piu' vecchia finisce in cima (priorita')
+  for(var i = scelte.length - 1; i >= 0; i--){
+    var r = scelte[i];
+    if(cardByPath(r.url)) continue;
+    addItem(r.titolo, _subLink(true, r.durata_min), 'webex', r.url);
+    aggiunte++;
+  }
+  chiudiRecMan();
+  if(aggiunte > 0){
+    toast('ok', t('rm.addedTitle'), t('rm.addedDesc', {n: aggiunte}));
+  }
 }
 function mostraPwdWebex(){
   var w=document.getElementById('webex-pwd-wrap'), t=document.getElementById('webex-pwd-toggle');
@@ -1314,9 +1546,10 @@ function appCookies(st){
     chip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> '+t('chip.loaded');
     chip.title = st.nome || '';
     _cookiesOk = true; aggiornaBtnAggiungi();
+    var rmCk = document.getElementById('rm-cookie-warn'); if(rmCk) rmCk.hidden = true;
     toast('ok',t('t.cookiesOkTitle'),t('t.cookiesOkDesc'));
     Array.from(document.querySelectorAll('.qitem')).forEach(function(li){   // ora posso leggere i titoli webex
-      if(li.dataset.type==='webex' && li.dataset.state==='queued') aggiornaInfoLink(li.dataset.path);
+      if(li.dataset.type==='webex' && li.dataset.state==='queued' && !_isPolimiRecMan(li.dataset.path)) aggiornaInfoLink(li.dataset.path);
     });
   } else {
     chip.className = 'chip err';
@@ -1338,17 +1571,22 @@ function queuedCards(){
 }
 
 /* --- avvio --- */
-var _pendingLezioni = null, _pendingLingue = null, _cartellaScelta = '';
-function avvia(){
+var _pendingLezioni = null, _pendingLingue = null, _cartellaScelta = '', _ultimaCartella = '';
+function _preparaPending(){
   var pend = queuedCards();
-  if(pend.length === 0){ toast('warn',t('t.nothingTitle'),t('t.nothingDesc')); return; }
+  if(pend.length === 0){ toast('warn',t('t.nothingTitle'),t('t.nothingDesc')); return false; }
   var lingue = linguaScelte();
-  if(lingue.length === 0){ toast('warn',t('t.chooseLangTitle'),t('t.chooseLangDesc')); return; }
-  if(!api()){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
+  if(lingue.length === 0){ toast('warn',t('t.chooseLangTitle'),t('t.chooseLangDesc')); return false; }
+  if(!api()){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return false; }
   _pendingLezioni = pend.map(function(li){ return { nome: li.dataset.name, tipo: li.dataset.type, path: li.dataset.path, password: li.dataset.password || '' }; });
   _pendingLingue = lingue;
-  // apre la NOSTRA finestra: spiega la scelta cartella, poi il picker nativo
+  return true;
+}
+function avvia(){
+  if(!_preparaPending()) return;
+  // apre la NOSTRA finestra: se c'e' gia' una cartella usata in questa sessione la pre-compila
   resetAsk();
+  if(_ultimaCartella){ appCartellaScelta(_ultimaCartella); }
   document.getElementById('go').disabled = true;
   document.getElementById('ask-folder').hidden = false;
 }
@@ -1372,11 +1610,66 @@ function chiudiAsk(){
   document.getElementById('ask-folder').hidden = true;
   document.getElementById('go').disabled = false;   // niente avvio
 }
-function confermaAvvio(){ partiBatch(_cartellaScelta || ''); }
+var _pendingDups = [];
+function confermaAvvio(){
+  var cartella = _cartellaScelta || '';
+  if(cartella && api() && api().controlla_duplicati_cartella){
+    Promise.resolve(api().controlla_duplicati_cartella(cartella, _pendingLezioni)).then(function(res){
+      var dups = (res && res.duplicati) ? res.duplicati : [];
+      if(dups.length > 0){
+        _pendingDups = dups;
+        document.getElementById('ask-folder').hidden = true;
+        document.getElementById('dups-msg').textContent = t('dups.msg', {n: dups.length});
+        document.getElementById('dups-list').innerHTML = dups.map(function(d){
+          return '<li><span class="rm-title" title="'+esc(d.nome)+'">'+esc(d.nome)+'</span>'
+            +'<span class="rm-meta">'+esc((d.files||[]).join(', '))+'</span></li>';
+        }).join('');
+        document.getElementById('ask-dups').hidden = false;
+        return;
+      }
+      partiBatch(cartella);
+    });
+    return;
+  }
+  partiBatch(cartella);
+}
+function chiudiDups(){
+  document.getElementById('ask-dups').hidden = true;
+  _pendingDups = [];
+  document.getElementById('go').disabled = false;
+}
+function proseguiDups(rimuovi){
+  document.getElementById('ask-dups').hidden = true;
+  if(rimuovi && _pendingDups.length){
+    var paths = {};
+    _pendingDups.forEach(function(d){ paths[d.path] = true; });
+    _pendingLezioni = (_pendingLezioni || []).filter(function(l){ return !paths[l.path]; });
+    Object.keys(paths).forEach(function(p){
+      var li = cardByPath(p);
+      if(li && li.dataset.state === 'queued'){ li.remove(); }
+    });
+    aggiornaSezioni();
+  }
+  _pendingDups = [];
+  if(!_pendingLezioni || _pendingLezioni.length === 0){
+    document.getElementById('go').disabled = false;
+    toast('info', t('dups.allRemovedTitle'), t('dups.allRemovedDesc'));
+    return;
+  }
+  partiBatch(_cartellaScelta || '');
+}
 function avviaSenzaCartella(){ partiBatch(''); }
 function partiBatch(cartella){
   document.getElementById('ask-folder').hidden = true;
-  if(!cartella){ toast('info',t('t.manualTitle'),t('t.manualDesc')); }
+  if(cartella){
+    _ultimaCartella = cartella;
+    (_pendingLezioni || []).forEach(function(l){
+      var li = cardByPath(l.path);
+      if(li) li.dataset.outFolder = cartella;
+    });
+  } else {
+    toast('info',t('t.manualTitle'),t('t.manualDesc'));
+  }
   api().avvia({ lezioni: _pendingLezioni, lingue: _pendingLingue, corso: '', cartella: cartella });
 }
 function _segnaCanceling(li, msg){
@@ -1584,18 +1877,43 @@ function rimuoviCard(btn){
   if(api() && p) api().annulla(p);
   li.remove(); aggiornaSezioni();
 }
-/* Riprova una lezione fallita: la riporta "da trascrivere" e rilancia. Il lavoro gia'
-   fatto e' in cache, quindi riprende da dove si era fermata (rifa' solo i blocchi mancanti). */
-function riprovaCard(btn){
-  var li = btn.closest('.qitem'); if(!li) return;
+/* Riprova una lezione fallita: la riporta "da trascrivere" e rilancia. Se la cartella di
+   output era gia' stata scelta per quel batch, la riusa senza riaprire il selettore. */
+function _riportaInCoda(li){
   li.dataset.state = 'queued';
   li.classList.remove('canceling');
   li.querySelector('.qicon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[li.dataset.type]+'</svg>';
   var st = li.querySelector('.qstatus'); if(st) st.textContent = '';
   var bar = li.querySelector('.qbar i'); if(bar) bar.style.width = '2%';
   var todo = document.getElementById('queue-todo'); todo.insertBefore(li, todo.firstChild);
+}
+function _avviaRiprovaConCartella(cartella){
+  if(cartella){
+    if(!_preparaPending()) return;
+    document.getElementById('go').disabled = true;
+    partiBatch(cartella);
+  } else {
+    avvia();
+  }
+}
+function riprovaCard(btn){
+  var li = btn.closest('.qitem'); if(!li) return;
+  var folder = li.dataset.outFolder || _ultimaCartella || '';
+  _riportaInCoda(li);
   aggiornaSezioni();
-  avvia();     // raccoglie le schede "da trascrivere" (inclusa questa) e riparte
+  _avviaRiprovaConCartella(folder);
+}
+function riprovaTutte(){
+  var failed = Array.prototype.slice.call(document.querySelectorAll('#queue-done .qitem[data-state="error"]'));
+  if(!failed.length) return;
+  var folder = '';
+  for(var i = failed.length - 1; i >= 0; i--){
+    if(!folder && failed[i].dataset.outFolder) folder = failed[i].dataset.outFolder;
+    _riportaInCoda(failed[i]);
+  }
+  if(!folder) folder = _ultimaCartella || '';
+  aggiornaSezioni();
+  _avviaRiprovaConCartella(folder);
 }
 function salvaCard(btn){ var p = btn.closest('.qitem').dataset.path; if(api()) api().salva(p); }
 function apriCartellaCard(btn){ var p = btn.closest('.qitem').dataset.path; if(api()) api().apri_cartella(p); }

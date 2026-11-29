@@ -59,6 +59,10 @@ def _identita_sorgente(job: "Job") -> str:
         reg = id_registrazione_webex(job.url)
         if reg:
             return f"webex-registrazione:{reg}"
+        from .recman import id_registrazione_recman
+        tid = id_registrazione_recman(job.url)
+        if tid:
+            return f"polimi-recman:{tid}"
         return job.url
     return job.nome or "lezione"
 
