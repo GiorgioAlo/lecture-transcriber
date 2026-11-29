@@ -1,0 +1,156 @@
+name: Build Linux
+
+# Costruisce il pacchetto Linux dell'app (AppImage x86_64) su Ubuntu e verifica
+# il build Nix (flake.nix).
+#
+# Parte in due modi:
+#  - a mano, dal tab "Actions" -> "Build Linux" -> "Run workflow";
+#  - da sola, quando pubblichi una Release (allega l'AppImage alla stessa Release).
+
+on:
+  pull_request:
+    paths:
+      - "flake.nix"
+      - "flake.lock"
+      - "packaging/**"
+      - "requirements-linux.txt"
+      - "trascrittore/percorsi.py"
+      - ".github/workflows/build-linux.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag della Release su cui caricare l'AppImage (es. v1.3.0)"
+        required: false
+        default: ""
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-appimage:
+    # ubuntu-22.04 (glibc 2.35) garantisce compatibilita' anche su distro non recentissime
+    # (Ubuntu 22.04/24.04, Debian 12+, Fedora, Arch, Mint 21+, openSUSE).
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v4
+
+      - name: Installa dipendenze di sistema (GTK3, WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libwebkit2gtk-4.1-dev \
+            libgirepository1.0-dev \
+            libcairo2-dev \
+            gir1.2-gtk-3.0 \
+            gir1.2-webkit2-4.1 \
+            pkg-config \
+            libfuse2 \
+            xz-utils
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa le dipendenze Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-linux.txt
+
+      - name: Prepara i binari Linux statici/standalone (ffmpeg, ffprobe, yt-dlp)
+        run: |
+          mkdir -p packaging/bin-linux
+          # Static ffmpeg/ffprobe: evita dipendenze .so di Ubuntu (libavcodec ecc.)
+          # che farebbero fallire l'AppImage su Fedora, Arch, Debian, openSUSE.
+          curl -fSL -o /tmp/ffmpeg.tar.xz \
+            https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          tar -xJf /tmp/ffmpeg.tar.xz -C /tmp --wildcards '*/bin/ffmpeg' '*/bin/ffprobe' --strip-components=2
+          mv /tmp/ffmpeg /tmp/ffprobe packaging/bin-linux/
+          rm -f /tmp/ffmpeg.tar.xz
+          curl -fSL -o packaging/bin-linux/yt-dlp \
+            https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux
+          chmod +x packaging/bin-linux/ffmpeg packaging/bin-linux/ffprobe packaging/bin-linux/yt-dlp
+          # Verifica che ffmpeg/ffprobe non dipendano da libav* del sistema
+          ! ldd packaging/bin-linux/ffmpeg | grep -i libav
+          ! ldd packaging/bin-linux/ffprobe | grep -i libav
+          ls -la packaging/bin-linux
+
+      - name: Costruisci il bundle Linux (PyInstaller)
+        run: |
+          python -m PyInstaller packaging/app_linux.spec \
+            --distpath packaging/dist-linux \
+            --workpath packaging/build-linux \
+            --noconfirm
+
+      - name: Crea l'AppImage (x86_64)
+        run: |
+          APPDIR=/tmp/TrascriviLezioni.AppDir
+          rm -rf "$APPDIR"
+          mkdir -p "$APPDIR/usr/bin" \
+                   "$APPDIR/usr/share/applications" \
+                   "$APPDIR/usr/share/icons/hicolor/512x512/apps"
+
+          cp -R packaging/dist-linux/trascrivi-lezioni/* "$APPDIR/usr/bin/"
+          cp packaging/trascrivi-lezioni.desktop "$APPDIR/trascrivi-lezioni.desktop"
+          cp packaging/trascrivi-lezioni.desktop "$APPDIR/usr/share/applications/trascrivi-lezioni.desktop"
+          cp packaging/icon.png "$APPDIR/trascrivi-lezioni.png"
+          cp packaging/icon.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/trascrivi-lezioni.png"
+
+          cat > "$APPDIR/AppRun" <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export PYWEBVIEW_GUI="gtk"
+          exec "$HERE/usr/bin/trascrivi-lezioni" "$@"
+          EOF
+          chmod +x "$APPDIR/AppRun"
+
+          curl -fSL -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 /tmp/appimagetool \
+            "$APPDIR" "Trascrivi-Lezioni-x86_64.AppImage"
+          chmod +x "Trascrivi-Lezioni-x86_64.AppImage"
+          sha256sum "Trascrivi-Lezioni-x86_64.AppImage"
+
+      - name: Salva l'AppImage come artifact del run
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trascrivi-Lezioni-Linux-x86_64
+          path: Trascrivi-Lezioni-x86_64.AppImage
+
+      - name: Ricava il tag della Release
+        id: tag
+        env:
+          TAG_RELEASE: ${{ github.event.release.tag_name }}
+          TAG_MANUALE: ${{ github.event.inputs.tag }}
+        run: |
+          TAG="${TAG_RELEASE:-$TAG_MANUALE}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Allega l'AppImage alla Release
+        if: steps.tag.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          sha256sum "Trascrivi-Lezioni-x86_64.AppImage"
+          gh release upload "$TAG" "Trascrivi-Lezioni-x86_64.AppImage" --clobber
+
+  check-nix:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout del codice
+        uses: actions/checkout@v4
+
+      - name: Installa Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Verifica build Nix (GUI + CLI + test)
+        run: |
+          nix build .#default --no-link
+          nix build .#cli --no-link
+          nix flake check

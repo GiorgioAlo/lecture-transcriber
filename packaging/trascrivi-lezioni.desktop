@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Trascrivi Lezioni
+GenericName=Lecture Transcriber
+Comment=Turn lecture audio/video or links (YouTube/Webex) into cleaned, translated documents
+Exec=trascrivi-lezioni
+Icon=trascrivi-lezioni
+Terminal=false
+Categories=Education;AudioVideo;Utility;
+StartupWMClass=Trascrivi Lezioni
