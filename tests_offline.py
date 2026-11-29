@@ -1079,5 +1079,22 @@ _pck = _ddir / "polimi_cookies.txt"
 _pck.write_text("# Netscape HTTP Cookie File\n#HttpOnly_.onlineservices.polimi.it\tTRUE\t/\tTRUE\t0\tJSESSIONID\tabc\n", encoding="utf-8")
 check("valida_cookies accetta cookie di polimi.it", download.valida_cookies(str(_pck))[0] is True)
 
+# e_pagina_recman distingue pagina elenco da singola registrazione
+_rm_page_url = "https://onlineservices.polimi.it/recman_frontend/recman_frontend/controller/UserListActivity.do?jaf_currentWFID=111"
+check("e_pagina_recman riconosce URL pagina elenco RecMan", _recman.e_pagina_recman(_rm_page_url))
+check("e_pagina_recman rifiuta URL singola registrazione (transfer_id)", not _recman.e_pagina_recman(_u1))
+
+# _ha_cookie_polimi / scarica_html_recman rileva cookies.txt solo-Webex
+_wck = _ddir / "webex_only_cookies.txt"
+_wck.write_text("# Netscape HTTP Cookie File\n.webex.com\tTRUE\t/\tTRUE\t0\tsess\t123\n", encoding="utf-8")
+check("_ha_cookie_polimi True con cookie polimi.it", _recman._ha_cookie_polimi(_recman._carica_cookiejar(str(_pck))))
+check("_ha_cookie_polimi False con cookie solo webex.com", not _recman._ha_cookie_polimi(_recman._carica_cookiejar(str(_wck))))
+try:
+    _recman.scarica_html_recman(_rm_page_url, str(_wck))
+    check("scarica_html_recman rifiuta cookie solo-Webex", False)
+except _recman.DownloadFallito as _e:
+    check("scarica_html_recman rifiuta cookie solo-Webex con codice nopolimi",
+          getattr(_e.args[0], "codice", "") == "py.dl.recman.nopolimi")
+
 print(f"\n==== RISULTATO: {ok} PASS, {ko} FAIL ====")
 raise SystemExit(1 if ko else 0)

@@ -66,6 +66,16 @@ def id_registrazione_recman(url: str) -> str | None:
         return None
 
 
+def e_pagina_recman(url: str) -> bool:
+    """True se l'URL punta alla pagina elenco registrazioni di PoliMi RecMan
+    (non al link diretto di una singola registrazione con transfer_id / evn_preview_link)."""
+    if not e_polimi_recman(url):
+        return False
+    if id_registrazione_recman(url):
+        return False
+    return "evn_preview_link" not in (urlparse(url).query or "").lower()
+
+
 def e_html_recman(testo: str) -> bool:
     """True se il testo incollato sembra l'HTML della pagina RecMan PoliMi."""
     if not testo or len(testo) < 40:
@@ -369,6 +379,62 @@ def _carica_cookiejar(cookies_path: str) -> http.cookiejar.MozillaCookieJar:
         Path(tmp).unlink(missing_ok=True)
 
 
+def _ha_cookie_polimi(jar: http.cookiejar.CookieJar) -> bool:
+    """True se nel jar c'e' almeno un cookie per polimi.it."""
+    for c in jar:
+        dom = (getattr(c, "domain", "") or "").lower().lstrip(".")
+        if dom == "polimi.it" or dom.endswith(".polimi.it"):
+            return True
+    return False
+
+
+def scarica_html_recman(url: str, cookies_path: str | None, timeout: int = 30) -> str:
+    """Scarica l'HTML della pagina elenco PoliMi RecMan usando i cookie di sessione."""
+    if not e_polimi_recman(url):
+        raise DownloadFallito(Messaggio(
+            "Questo link non punta a PoliMi RecMan.",
+            "py.dl.recman",
+        ))
+    if not cookies_path or not Path(cookies_path).exists():
+        raise DownloadFallito(Messaggio(
+            "Per leggere la pagina PoliMi RecMan carica prima cookies.txt (usa 'Export All Cookies').",
+            "py.dl.nocookies",
+        ))
+    try:
+        jar = _carica_cookiejar(cookies_path)
+    except Exception as e:
+        raise DownloadFallito(Messaggio(
+            f"Non riesco a leggere il file dei cookie per PoliMi RecMan: {e}",
+            "py.cookie.unreadable",
+        )) from e
+
+    if not _ha_cookie_polimi(jar):
+        raise DownloadFallito(Messaggio(
+            "Nel file cookies.txt mancano i cookie di onlineservices.polimi.it "
+            "(usa 'Export All Cookies' nell'estensione).",
+            "py.dl.recman.nopolimi",
+        ))
+
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            body = resp.read(4_000_000).decode("utf-8", errors="replace")
+    except Exception as e:
+        raise DownloadFallito(Messaggio(
+            f"Non riesco ad aprire la pagina PoliMi RecMan: {e}",
+            "py.dl.recman",
+        )) from e
+
+    if not e_html_recman(body):
+        raise DownloadFallito(Messaggio(
+            "PoliMi RecMan non ha restituito la lista delle registrazioni: "
+            "la sessione PoliMi potrebbe essere scaduta (riesporta con 'Export All Cookies').",
+            "py.dl.recman",
+        ))
+    return body
+
+
 def risolvi_link_recman(url: str, cookies_path: str | None, timeout: int = 30) -> str:
     """Risolve un link PoliMi RecMan nel corrispondente URL Webex usando i cookie.
 
@@ -390,6 +456,13 @@ def risolvi_link_recman(url: str, cookies_path: str | None, timeout: int = 30) -
             f"Non riesco a leggere il file dei cookie per PoliMi RecMan: {e}",
             "py.cookie.unreadable",
         )) from e
+
+    if not _ha_cookie_polimi(jar):
+        raise DownloadFallito(Messaggio(
+            "Nel file cookies.txt mancano i cookie di onlineservices.polimi.it "
+            "(usa 'Export All Cookies' nell'estensione).",
+            "py.dl.recman.nopolimi",
+        ))
 
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     req = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})

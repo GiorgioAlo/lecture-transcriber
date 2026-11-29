@@ -436,6 +436,7 @@ try{var _th=localStorage.getItem('ui_theme');if(_th==='dark')document.documentEl
         <div class="qsec" id="sec-done" hidden>
           <div class="qhead-row">
             <p class="qhead"><span data-i18n="sec.done">Completate</span> <span class="qcount" id="count-done"></span></p>
+            <button class="qclear" id="btn-riprova-tutte" hidden onclick="riprovaTutte()" data-i18n="retryall" data-i18n-title="retryall.title" title="Riprova tutte le lezioni fallite nella stessa cartella">Riprova fallite</button>
             <button class="qclear" onclick="svuotaCacheGlobale()" data-i18n-title="clear.title" title="Elimina tutte le completate e svuota la cache">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
               <span data-i18n="clear">Svuota</span>
@@ -746,14 +747,17 @@ var I18N = {
     'py.cookie.unreadable':'Non riesco a leggere il file.',
     'py.cookie.format':'Questo non è un file di cookie valido (serve il formato Netscape, non un .txt qualsiasi).',
     'py.cookie.nowebex':'Nel file non ci sono cookie di Webex: esportali mentre sei dentro Webex (sulla pagina della registrazione).',
-    'py.dl.recman':'Non riesco ad aprire il link PoliMi RecMan: la sessione PoliMi potrebbe essere scaduta (riesporta cookies.txt da onlineservices.polimi.it).',
+    'py.dl.recman':'Non riesco ad aprire il link PoliMi RecMan: la sessione PoliMi potrebbe essere scaduta (riesporta con «Export All Cookies»).',
+    'py.dl.recman.nopolimi':'Nel file cookies.txt mancano i cookie di onlineservices.polimi.it: usa «Export All Cookies» nell\'estensione.',
+    'retryall':'Riprova fallite','retryall.title':'Riprova tutte le lezioni fallite nella stessa cartella',
+    'rm.loadingTitle':'Lettura pagina RecMan…','rm.loadingDesc':'Sto scaricando l\'elenco delle registrazioni da PoliMi RecMan.',
     'rm.title':'Registrazioni trovate','rm.sub':'{n} registrazioni · durata totale ~{dur} (ordinate dalla più vecchia).',
-    'rm.pag':'Questa pagina contiene {n} registrazioni su {tot}. Se le vuoi tutte, clicca «tutte» su RecMan prima di copiare l\'HTML.',
+    'rm.pag':'Questa pagina contiene {n} registrazioni su {tot}. Se le vuoi tutte, clicca «tutte» su RecMan prima di copiare il link o l\'HTML.',
     'rm.quota.ok':'Tutte le {tot} registrazioni rientrano nella quota giornaliera di oggi.',
     'rm.quota.partial':'Con la quota di oggi rientrano solo le prime {fit} registrazioni (le più vecchie, ~{dur}). Le altre {ex} superano il limite giornaliero.',
     'rm.quota.zero':'La quota di oggi non basta nemmeno per la prima registrazione (~{dur} rimasti).',
     'rm.over':'oltre quota oggi',
-    'rm.needcookie':'Per scaricare da PoliMi RecMan carica i cookie (esportati da onlineservices.polimi.it / Webex).',
+    'rm.needcookie':'Per scaricare da PoliMi RecMan carica cookies.txt esportato con «Export All Cookies» (include sia onlineservices.polimi.it sia Webex).',
     'rm.addfit':'Aggiungi le prime {n} (più vecchie)','rm.addall':'Aggiungi tutte ({n})','rm.addn':'Aggiungi {n} registrazioni',
     'rm.emptyTitle':'Nessuna registrazione trovata','rm.emptyDesc':'Non ho trovato righe di registrazioni nell\'HTML incollato.',
     'rm.addedTitle':'Registrazioni aggiunte','rm.addedDesc':'Aggiunte {n} registrazioni in coda (dalla più vecchia).',
@@ -908,14 +912,17 @@ var I18N = {
     'py.cookie.unreadable':'I can\'t read the file.',
     'py.cookie.format':'This is not a valid cookie file (it must be in Netscape format, not just any .txt).',
     'py.cookie.nowebex':'There are no Webex cookies in the file: export them while you are inside Webex (on the recording page).',
-    'py.dl.recman':'I couldn\'t open the PoliMi RecMan link: your PoliMi session may have expired (re-export cookies.txt from onlineservices.polimi.it).',
+    'py.dl.recman':'I couldn\'t open the PoliMi RecMan link: your PoliMi session may have expired (re-export using "Export All Cookies").',
+    'py.dl.recman.nopolimi':'Your cookies.txt is missing onlineservices.polimi.it cookies: click "Export All Cookies" in the extension.',
+    'retryall':'Retry failed','retryall.title':'Retry all failed lectures using the same output folder',
+    'rm.loadingTitle':'Reading RecMan page…','rm.loadingDesc':'Fetching the recordings list from PoliMi RecMan.',
     'rm.title':'Recordings found','rm.sub':'{n} recordings · total duration ~{dur} (sorted oldest first).',
-    'rm.pag':'This page contains {n} of {tot} recordings. Click "all" ("tutte") on RecMan before copying the HTML if you want all of them.',
+    'rm.pag':'This page contains {n} of {tot} recordings. Click "all" ("tutte") on RecMan before copying the link or HTML if you want all of them.',
     'rm.quota.ok':'All {tot} recordings fit within today\'s daily quota.',
     'rm.quota.partial':'Only the first {fit} recordings fit in today\'s quota (oldest first, ~{dur}). The remaining {ex} exceed today\'s limit.',
     'rm.quota.zero':'Today\'s remaining quota (~{dur}) is not enough for the first recording.',
     'rm.over':'over today\'s quota',
-    'rm.needcookie':'To download from PoliMi RecMan, load your cookies.txt (exported while logged into onlineservices.polimi.it / Webex).',
+    'rm.needcookie':'To download from PoliMi RecMan, load cookies.txt exported with "Export All Cookies" (includes both onlineservices.polimi.it and Webex).',
     'rm.addfit':'Add first {n} (oldest)','rm.addall':'Add all ({n})','rm.addn':'Add {n} recordings',
     'rm.emptyTitle':'No recordings found','rm.emptyDesc':'I couldn\'t find any recording rows in the pasted HTML.',
     'rm.addedTitle':'Recordings added','rm.addedDesc':'Added {n} recordings to the queue (oldest first).',
@@ -1227,6 +1234,10 @@ function _isPolimiRecMan(v){
   var h = u.hostname.toLowerCase().replace(/\.$/, '');
   return (h === 'polimi.it' || /\.polimi\.it$/.test(h)) && u.pathname.toLowerCase().indexOf('recman_frontend') >= 0;
 }
+function _isPaginaRecMan(v){
+  if(!_isPolimiRecMan(v)) return false;
+  return !/[?&](transfer_id|evn_preview_link)=/i.test(String(v||''));
+}
 function _sembraHtmlRecman(v){
   var s = String(v||'');
   if(s.length < 40) return false;
@@ -1282,6 +1293,11 @@ function aggiornaSezioni(){
   document.getElementById('count-todo').textContent = nTodo ? '('+nTodo+')' : '';
   document.getElementById('count-done').textContent = nDone ? '('+nDone+')' : '';
   document.getElementById('qempty').hidden = (nTodo + nDone) !== 0;
+  var btnRetryAll = document.getElementById('btn-riprova-tutte');
+  if(btnRetryAll){
+    var nErr = document.querySelectorAll('#queue-done .qitem[data-state="error"]').length;
+    btnRetryAll.hidden = (nErr < 2);
+  }
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
@@ -1359,6 +1375,12 @@ function addLink(){
     importaHtmlRecman(v);
     return;
   }
+  if(_isPaginaRecMan(v)){
+    if(!_cookiesOk){ toast('warn',t('t.needCookiesTitle'),t('t.needCookiesDesc')); return; }
+    el.value = ''; onLinkInput('');
+    importaUrlRecman(v);
+    return;
+  }
   var isWebex = _isWebex(v);
   if(_webexCookie(v) && !_cookiesOk){ toast('warn',t('t.needCookiesTitle'),t('t.needCookiesDesc')); return; }
   var pwd = _webexCookie(v) ? (document.getElementById('webex-pwd')||{}).value : '';
@@ -1376,64 +1398,71 @@ function _fmtMin(m){
   if(!h) return r + ' min';
   return r ? (h + ' h ' + r + ' min') : (h + ' h');
 }
+function _mostraModaleRecMan(res){
+  if(!res || !res.ok || !res.registrazioni || !res.registrazioni.length){
+    var errMsg = (res && res.errore) ? tr(res.errore) : t('rm.emptyDesc');
+    toast('warn', t('rm.emptyTitle'), errMsg);
+    return;
+  }
+  _recmanData = res;
+  var regs = res.registrazioni, q = res.quota || {};
+  document.getElementById('rm-title').textContent = res.corso ? res.corso : t('rm.title');
+  document.getElementById('rm-sub').textContent = t('rm.sub', {n: regs.length, dur: _fmtMin(q.minuti_totali)});
+  var pagEl = document.getElementById('rm-pag');
+  if(res.totale_pagina && res.totale_pagina > regs.length){
+    pagEl.textContent = t('rm.pag', {n: regs.length, tot: res.totale_pagina});
+    pagEl.hidden = false;
+  } else {
+    pagEl.hidden = true;
+  }
+  var qEl = document.getElementById('rm-quota');
+  var fit = q.quante_ci_stanno != null ? q.quante_ci_stanno : regs.length;
+  var ex = q.escluse || 0;
+  if(ex > 0 && fit > 0){
+    qEl.className = 'rm-note warn';
+    qEl.textContent = t('rm.quota.partial', {fit: fit, dur: _fmtMin(q.minuti_inclusi), ex: ex});
+  } else if(fit === 0){
+    qEl.className = 'rm-note warn';
+    qEl.textContent = t('rm.quota.zero', {dur: _fmtMin(q.minuti_rimasti)});
+  } else {
+    qEl.className = 'rm-note ok';
+    qEl.textContent = t('rm.quota.ok', {tot: regs.length});
+  }
+  var ul = document.getElementById('rm-list');
+  ul.innerHTML = regs.map(function(r, idx){
+    var over = idx >= fit;
+    var meta = [r.data ? r.data.split(' ')[0] : '', r.durata_min ? (r.durata_min + ' min') : ''].filter(Boolean).join(' · ');
+    return '<li class="'+(over?'over':'')+'">'
+      +'<span class="rm-idx">#'+(idx+1)+'</span>'
+      +'<span class="rm-title" title="'+esc(r.titolo)+'">'+esc(r.titolo)+'</span>'
+      +(over ? '<span class="rm-tag">'+esc(t('rm.over'))+'</span>' : '')
+      +'<span class="rm-meta">'+esc(meta)+'</span>'
+      +'</li>';
+  }).join('');
+  document.getElementById('rm-cookie-warn').hidden = _cookiesOk;
+  if(!_cookiesOk){
+    var wc = document.getElementById('webex-cookie'); if(wc) wc.hidden = false;
+  }
+  var btnAll = document.getElementById('rm-add-all');
+  var btnFit = document.getElementById('rm-add-fit');
+  if(ex > 0 && fit > 0){
+    btnAll.hidden = false;
+    btnAll.textContent = t('rm.addall', {n: regs.length});
+    btnFit.textContent = t('rm.addfit', {n: fit});
+  } else {
+    btnAll.hidden = true;
+    btnFit.textContent = t('rm.addn', {n: regs.length});
+  }
+  document.getElementById('ask-recman').hidden = false;
+}
 function importaHtmlRecman(htmlText){
   if(!api() || !api().analizza_html_recman){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
-  Promise.resolve(api().analizza_html_recman(htmlText)).then(function(res){
-    if(!res || !res.ok || !res.registrazioni || !res.registrazioni.length){
-      toast('warn', t('rm.emptyTitle'), t('rm.emptyDesc'));
-      return;
-    }
-    _recmanData = res;
-    var regs = res.registrazioni, q = res.quota || {};
-    document.getElementById('rm-title').textContent = res.corso ? res.corso : t('rm.title');
-    document.getElementById('rm-sub').textContent = t('rm.sub', {n: regs.length, dur: _fmtMin(q.minuti_totali)});
-    var pagEl = document.getElementById('rm-pag');
-    if(res.totale_pagina && res.totale_pagina > regs.length){
-      pagEl.textContent = t('rm.pag', {n: regs.length, tot: res.totale_pagina});
-      pagEl.hidden = false;
-    } else {
-      pagEl.hidden = true;
-    }
-    var qEl = document.getElementById('rm-quota');
-    var fit = q.quante_ci_stanno != null ? q.quante_ci_stanno : regs.length;
-    var ex = q.escluse || 0;
-    if(ex > 0 && fit > 0){
-      qEl.className = 'rm-note warn';
-      qEl.textContent = t('rm.quota.partial', {fit: fit, dur: _fmtMin(q.minuti_inclusi), ex: ex});
-    } else if(fit === 0){
-      qEl.className = 'rm-note warn';
-      qEl.textContent = t('rm.quota.zero', {dur: _fmtMin(q.minuti_rimasti)});
-    } else {
-      qEl.className = 'rm-note ok';
-      qEl.textContent = t('rm.quota.ok', {tot: regs.length});
-    }
-    var ul = document.getElementById('rm-list');
-    ul.innerHTML = regs.map(function(r, idx){
-      var over = idx >= fit;
-      var meta = [r.data ? r.data.split(' ')[0] : '', r.durata_min ? (r.durata_min + ' min') : ''].filter(Boolean).join(' · ');
-      return '<li class="'+(over?'over':'')+'">'
-        +'<span class="rm-idx">#'+(idx+1)+'</span>'
-        +'<span class="rm-title" title="'+esc(r.titolo)+'">'+esc(r.titolo)+'</span>'
-        +(over ? '<span class="rm-tag">'+esc(t('rm.over'))+'</span>' : '')
-        +'<span class="rm-meta">'+esc(meta)+'</span>'
-        +'</li>';
-    }).join('');
-    document.getElementById('rm-cookie-warn').hidden = _cookiesOk;
-    if(!_cookiesOk){
-      var wc = document.getElementById('webex-cookie'); if(wc) wc.hidden = false;
-    }
-    var btnAll = document.getElementById('rm-add-all');
-    var btnFit = document.getElementById('rm-add-fit');
-    if(ex > 0 && fit > 0){
-      btnAll.hidden = false;
-      btnAll.textContent = t('rm.addall', {n: regs.length});
-      btnFit.textContent = t('rm.addfit', {n: fit});
-    } else {
-      btnAll.hidden = true;
-      btnFit.textContent = t('rm.addn', {n: regs.length});
-    }
-    document.getElementById('ask-recman').hidden = false;
-  });
+  Promise.resolve(api().analizza_html_recman(htmlText)).then(_mostraModaleRecMan);
+}
+function importaUrlRecman(url){
+  if(!api() || !api().analizza_url_recman){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
+  toast('info', t('rm.loadingTitle'), t('rm.loadingDesc'));
+  Promise.resolve(api().analizza_url_recman(url)).then(_mostraModaleRecMan);
 }
 function chiudiRecMan(){
   document.getElementById('ask-recman').hidden = true;
@@ -1529,17 +1558,22 @@ function queuedCards(){
 }
 
 /* --- avvio --- */
-var _pendingLezioni = null, _pendingLingue = null, _cartellaScelta = '';
-function avvia(){
+var _pendingLezioni = null, _pendingLingue = null, _cartellaScelta = '', _ultimaCartella = '';
+function _preparaPending(){
   var pend = queuedCards();
-  if(pend.length === 0){ toast('warn',t('t.nothingTitle'),t('t.nothingDesc')); return; }
+  if(pend.length === 0){ toast('warn',t('t.nothingTitle'),t('t.nothingDesc')); return false; }
   var lingue = linguaScelte();
-  if(lingue.length === 0){ toast('warn',t('t.chooseLangTitle'),t('t.chooseLangDesc')); return; }
-  if(!api()){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return; }
+  if(lingue.length === 0){ toast('warn',t('t.chooseLangTitle'),t('t.chooseLangDesc')); return false; }
+  if(!api()){ toast('warn',t('t.pyTitle'),t('t.pyDesc')); return false; }
   _pendingLezioni = pend.map(function(li){ return { nome: li.dataset.name, tipo: li.dataset.type, path: li.dataset.path, password: li.dataset.password || '' }; });
   _pendingLingue = lingue;
-  // apre la NOSTRA finestra: spiega la scelta cartella, poi il picker nativo
+  return true;
+}
+function avvia(){
+  if(!_preparaPending()) return;
+  // apre la NOSTRA finestra: se c'e' gia' una cartella usata in questa sessione la pre-compila
   resetAsk();
+  if(_ultimaCartella){ appCartellaScelta(_ultimaCartella); }
   document.getElementById('go').disabled = true;
   document.getElementById('ask-folder').hidden = false;
 }
@@ -1614,7 +1648,15 @@ function proseguiDups(rimuovi){
 function avviaSenzaCartella(){ partiBatch(''); }
 function partiBatch(cartella){
   document.getElementById('ask-folder').hidden = true;
-  if(!cartella){ toast('info',t('t.manualTitle'),t('t.manualDesc')); }
+  if(cartella){
+    _ultimaCartella = cartella;
+    (_pendingLezioni || []).forEach(function(l){
+      var li = cardByPath(l.path);
+      if(li) li.dataset.outFolder = cartella;
+    });
+  } else {
+    toast('info',t('t.manualTitle'),t('t.manualDesc'));
+  }
   api().avvia({ lezioni: _pendingLezioni, lingue: _pendingLingue, corso: '', cartella: cartella });
 }
 function _segnaCanceling(li, msg){
@@ -1822,18 +1864,43 @@ function rimuoviCard(btn){
   if(api() && p) api().annulla(p);
   li.remove(); aggiornaSezioni();
 }
-/* Riprova una lezione fallita: la riporta "da trascrivere" e rilancia. Il lavoro gia'
-   fatto e' in cache, quindi riprende da dove si era fermata (rifa' solo i blocchi mancanti). */
-function riprovaCard(btn){
-  var li = btn.closest('.qitem'); if(!li) return;
+/* Riprova una lezione fallita: la riporta "da trascrivere" e rilancia. Se la cartella di
+   output era gia' stata scelta per quel batch, la riusa senza riaprire il selettore. */
+function _riportaInCoda(li){
   li.dataset.state = 'queued';
   li.classList.remove('canceling');
   li.querySelector('.qicon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[li.dataset.type]+'</svg>';
   var st = li.querySelector('.qstatus'); if(st) st.textContent = '';
   var bar = li.querySelector('.qbar i'); if(bar) bar.style.width = '2%';
   var todo = document.getElementById('queue-todo'); todo.insertBefore(li, todo.firstChild);
+}
+function _avviaRiprovaConCartella(cartella){
+  if(cartella){
+    if(!_preparaPending()) return;
+    document.getElementById('go').disabled = true;
+    partiBatch(cartella);
+  } else {
+    avvia();
+  }
+}
+function riprovaCard(btn){
+  var li = btn.closest('.qitem'); if(!li) return;
+  var folder = li.dataset.outFolder || _ultimaCartella || '';
+  _riportaInCoda(li);
   aggiornaSezioni();
-  avvia();     // raccoglie le schede "da trascrivere" (inclusa questa) e riparte
+  _avviaRiprovaConCartella(folder);
+}
+function riprovaTutte(){
+  var failed = Array.prototype.slice.call(document.querySelectorAll('#queue-done .qitem[data-state="error"]'));
+  if(!failed.length) return;
+  var folder = '';
+  for(var i = failed.length - 1; i >= 0; i--){
+    if(!folder && failed[i].dataset.outFolder) folder = failed[i].dataset.outFolder;
+    _riportaInCoda(failed[i]);
+  }
+  if(!folder) folder = _ultimaCartella || '';
+  aggiornaSezioni();
+  _avviaRiprovaConCartella(folder);
 }
 function salvaCard(btn){ var p = btn.closest('.qitem').dataset.path; if(api()) api().salva(p); }
 function apriCartellaCard(btn){ var p = btn.closest('.qitem').dataset.path; if(api()) api().apri_cartella(p); }

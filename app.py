@@ -298,10 +298,7 @@ class Api:
         titolo = dl.nome_webex_diretto(url) if diretto else info.get("titolo", "")
         return {"webex": webex, "titolo": titolo, "durata_min": dmin}
 
-    def analizza_html_recman(self, html_text):
-        """Estrae tutte le registrazioni da una pagina HTML di PoliMi RecMan,
-        le ordina dalla piu' vecchia e calcola quante rientrano nella quota di oggi."""
-        dati = recman.estrai_registrazioni(html_text or "")
+    def _risultato_recman(self, dati):
         qinfo = self._quota_info()
         quota = recman.stima_quota(dati["registrazioni"], qinfo["richieste_rimaste"])
         return {
@@ -314,6 +311,22 @@ class Api:
             "quota": quota,
             "ha_cookies": bool(self._cookies_webex),
         }
+
+    def analizza_html_recman(self, html_text):
+        """Estrae tutte le registrazioni da una pagina HTML di PoliMi RecMan,
+        le ordina dalla piu' vecchia e calcola quante rientrano nella quota di oggi."""
+        dati = recman.estrai_registrazioni(html_text or "")
+        return self._risultato_recman(dati)
+
+    def analizza_url_recman(self, url):
+        """Scarica la pagina elenco di PoliMi RecMan usando i cookie e ne estrae le registrazioni."""
+        url = (url or "").strip()
+        try:
+            html_text = recman.scarica_html_recman(url, self._cookies_webex)
+        except Exception as e:
+            return {"ok": False, "errore": _m_da(e)}
+        dati = recman.estrai_registrazioni(html_text, base_url=url)
+        return self._risultato_recman(dati)
 
     def controlla_duplicati_cartella(self, cartella, lezioni):
         """Controlla quali lezioni in coda hanno gia' trascrizioni nella cartella scelta."""
